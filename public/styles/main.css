@@ -449,6 +449,13 @@ label small { font-weight: 400; color: var(--text-3); }
     color: var(--text-2);
 }
 .auth-switch a { font-weight: 700; color: var(--teal-600); }
+.forgot-link { margin: -0.25rem 0 1rem; font-size: 0.875rem; }
+.forgot-link a { color: var(--teal-600); font-weight: 600; }
+#forgot-result { line-height: 1.9; margin-bottom: 1rem; }
+
+.bale-text { font-size: 0.9rem; line-height: 1.9; margin-bottom: 0.875rem; }
+.bale-steps { margin: 0.25rem 1.25rem 0.5rem 0; font-size: 0.9rem; line-height: 2; color: var(--text-2); }
+.bale-card .panel-head, #password-form .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 
 .register-note,
 .privacy-note {
@@ -2374,6 +2381,8 @@ label small { font-weight: 400; color: var(--text-3); }
     .wizard-actions [data-wizard="submit"] { margin-right: auto; }
     .toast-region { top: auto; bottom: calc(var(--tabbar-h) + 1rem); }
     .profile-layout { grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
+    .profile-layout > .profile-card { grid-row: span 3; }
+    .profile-layout > .bale-card, .profile-layout > #password-form { grid-column: 2; }
     .modal { align-items: center; padding: 1.5rem; }
     .modal-content { border-radius: var(--radius-xl); max-height: 88vh; padding: 0 1.5rem 1.5rem; animation-name: toastIn; }
     .modal-bar { margin: 0 -1.5rem; height: 52px; }
