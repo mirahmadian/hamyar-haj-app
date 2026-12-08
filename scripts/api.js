@@ -50,7 +50,14 @@ const api = {
     updateProfile: (data) => api.request('PUT', '/me', data),
     listReports: () => api.request('GET', '/reports'),
     createReport: (data) => api.request('POST', '/reports', data),
-    updateReport: (id, data) => api.request('PATCH', '/reports/' + encodeURIComponent(id), data)
+    updateReport: (id, data) => api.request('PATCH', '/reports/' + encodeURIComponent(id), data),
+    checkInvite: (code) => api.request('GET', '/invites/' + encodeURIComponent(code)),
+    listInvites: () => api.request('GET', '/invites'),
+    createInvite: (data) => api.request('POST', '/invites', data),
+    revokeInvite: (code) => api.request('DELETE', '/invites/' + encodeURIComponent(code)),
+    listCaravans: () => api.request('GET', '/caravans'),
+    createCaravan: (data) => api.request('POST', '/caravans', data),
+    setUserCaravan: (id, data) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/caravan', data)
 };
 
 if (typeof window !== 'undefined') {

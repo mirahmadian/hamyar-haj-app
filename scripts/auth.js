@@ -4,6 +4,7 @@ const auth = {
 
     async init() {
         this.setupEventListeners();
+        this.applyInviteFromUrl();
 
         if (!api.getToken()) return;
         try {
@@ -23,6 +24,9 @@ const auth = {
                 this.login();
             });
         }
+
+        const inviteInput = document.getElementById('reg-invite');
+        if (inviteInput) inviteInput.addEventListener('change', () => this.checkInvite());
 
         const registerForm = document.getElementById('register-form');
         if (registerForm) {
@@ -44,6 +48,33 @@ const auth = {
             logoutBtn.addEventListener('click', () => {
                 this.logout();
             });
+        }
+    },
+
+    // A link like ...?invite=CODE opens the registration form with the code filled in
+    applyInviteFromUrl() {
+        const code = new URLSearchParams(location.search).get('invite');
+        if (!code) return;
+        this.switchForm('register');
+        document.getElementById('reg-invite').value = code.toUpperCase();
+        this.checkInvite();
+    },
+
+    async checkInvite() {
+        const info = document.getElementById('reg-invite-info');
+        const code = document.getElementById('reg-invite').value.trim();
+        info.textContent = '';
+        info.className = 'invite-info';
+        if (code.length < 6) return;
+        try {
+            const { invite } = await api.checkInvite(code);
+            info.textContent = `✓ دعوت برای کاروان «${invite.caravan}» استان ${invite.province} (${GENDER_LABELS[invite.gender] || ''})`;
+            info.classList.add('is-valid');
+            const nameInput = document.getElementById('reg-name');
+            if (invite.name && !nameInput.value) nameInput.value = invite.name;
+        } catch (e) {
+            info.textContent = e.message;
+            info.classList.add('is-invalid');
         }
     },
 
@@ -91,6 +122,7 @@ const auth = {
         this.setBusy(form, true);
         try {
             const { token, user } = await api.register({
+                inviteCode: document.getElementById('reg-invite').value.trim(),
                 name: document.getElementById('reg-name').value.trim(),
                 phone: document.getElementById('reg-phone').value.trim(),
                 username: document.getElementById('reg-username').value.trim(),
@@ -160,6 +192,8 @@ const auth = {
                 profileEmail.value = this.currentUser.email || '';
             }
         }
+
+        honoree.showCaravan();
 
         // Load dashboard data for this role and start on home
         dashboard.load();

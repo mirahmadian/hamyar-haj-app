@@ -1,43 +1,5 @@
 // Dashboard Module
 
-const STATUS_LABELS = {
-    pending: 'در انتظار بررسی',
-    in_review: 'در حال بررسی',
-    answered: 'پاسخ داده شد'
-};
-
-const STATUS_ICONS = {
-    pending: '⏳',
-    in_review: '🔍',
-    answered: '✅'
-};
-
-// Departments a report can be assigned to (matches officer user types)
-const DEPARTMENT_LABELS = {
-    nutrition: 'ناظر تغذیه',
-    accommodation: 'ناظر اسکان',
-    transport: 'ناظر نقل‌قول',
-    regional: 'بازرس منطقه'
-};
-
-const ROLE_TEXT = {
-    admin: {
-        reportsNav: '📰 همه گزارش‌ها',
-        reportsTitle: '📰 مدیریت گزارش‌ها',
-        reportsSubtitle: 'همه گزارش‌های دریافتی؛ برای تغییر وضعیت، ارجاع یا پاسخ روی گزارش کلیک کنید'
-    },
-    honorary: {
-        reportsNav: '📰 گزارش‌های من',
-        reportsTitle: '📰 گزارش‌های من',
-        reportsSubtitle: 'وضعیت گزارش‌هایی که ثبت کرده‌اید و پاسخ مسئولین'
-    },
-    officer: {
-        reportsNav: '📥 گزارش‌های ارجاعی',
-        reportsTitle: '📥 گزارش‌های ارجاع‌شده به شما',
-        reportsSubtitle: 'گزارش‌های حوزه کاری شما؛ برای پاسخ روی گزارش کلیک کنید'
-    }
-};
-
 const dashboard = {
     reports: [],
     filtersBound: false,
@@ -74,15 +36,20 @@ const dashboard = {
         return user ? user.type : null;
     },
 
+    isManager(role = this.getRole()) {
+        return MANAGER_ROLES.includes(role);
+    },
+
+    // Department officers (the coordinator is a manager, not an officer)
     isOfficer(role = this.getRole()) {
-        return Object.prototype.hasOwnProperty.call(DEPARTMENT_LABELS, role);
+        return role !== 'coordinator' && Object.prototype.hasOwnProperty.call(DEPARTMENT_LABELS, role);
     },
 
     // Reports the current user is allowed to see
     visibleReports() {
         const user = auth.getCurrentUser();
         if (!user) return [];
-        if (user.type === 'admin') return this.reports;
+        if (this.isManager(user.type)) return this.reports;
         if (user.type === 'honorary') return this.reports.filter(r => r.createdBy === user.id);
         if (this.isOfficer(user.type)) return this.reports.filter(r => r.assignedTo === user.type);
         return [];
@@ -92,11 +59,13 @@ const dashboard = {
     applyRole() {
         const role = this.getRole();
         if (!role) return;
-        const roleGroup = this.isOfficer(role) ? 'officer' : role;
+        const roleGroup = this.isManager(role) ? 'manager' : this.isOfficer(role) ? 'officer' : role;
 
         document.querySelectorAll('[data-roles]').forEach(el => {
             const roles = el.dataset.roles.split(/\s+/);
-            const allowed = roles.includes(role) || (roles.includes('officer') && this.isOfficer(role));
+            const allowed = roles.includes(role)
+                || (roles.includes('officer') && this.isOfficer(role))
+                || (roles.includes('manager') && this.isManager(role));
             el.classList.toggle('hidden', !allowed);
         });
 
@@ -123,7 +92,10 @@ const dashboard = {
     bindEvents() {
         if (!this.filtersBound) {
             this.filtersBound = true;
-            ['filter-status', 'filter-type', 'filter-department'].forEach(id => {
+            fillSelect(document.getElementById('filter-category'), CATEGORY_LABELS, { value: 'all', label: 'همه' });
+            fillSelect(document.getElementById('filter-type'), TYPE_LABELS, { value: 'all', label: 'همه' });
+            fillSelect(document.getElementById('filter-department'), DEPARTMENT_LABELS, { value: 'all', label: 'همه' });
+            ['filter-status', 'filter-category', 'filter-type', 'filter-department', 'filter-urgent'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.addEventListener('change', () => this.filterReports());
             });
@@ -159,19 +131,29 @@ const dashboard = {
         const statusFilter = document.getElementById('filter-status').value;
         const typeFilter = document.getElementById('filter-type').value;
         const deptSelect = document.getElementById('filter-department');
-        const deptFilter = deptSelect && this.getRole() === 'admin' ? deptSelect.value : 'all';
+        const deptFilter = deptSelect && this.isManager() ? deptSelect.value : 'all';
+        const categoryFilter = document.getElementById('filter-category').value;
+        const urgentOnly = document.getElementById('filter-urgent').checked;
 
         let filtered = this.visibleReports();
 
         if (statusFilter !== 'all') filtered = filtered.filter(r => r.status === statusFilter);
+        if (categoryFilter !== 'all') filtered = filtered.filter(r => r.category === categoryFilter);
+        if (urgentOnly) filtered = filtered.filter(r => r.urgent);
         if (typeFilter !== 'all') filtered = filtered.filter(r => r.type === typeFilter);
         if (deptFilter !== 'all') filtered = filtered.filter(r => r.assignedTo === deptFilter);
 
         this.renderReportsList(filtered);
     },
 
-    sortNewestFirst(reports) {
-        return [...reports].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    // Open urgent reports first, then newest first
+    sortReports(reports) {
+        const urgentOpen = r => (r.urgent && r.status !== 'answered' ? 1 : 0);
+        return [...reports].sort((a, b) => urgentOpen(b) - urgentOpen(a) || new Date(b.createdAt) - new Date(a.createdAt));
+    },
+
+    urgentBadge(report) {
+        return report.urgent ? '<span class="urgent-badge">🚨 فوری</span>' : '';
     },
 
     statusBadge(status, small = false) {
@@ -196,14 +178,16 @@ const dashboard = {
 
         const showDept = this.getRole() !== 'honorary';
 
-        container.innerHTML = this.sortNewestFirst(reports).map(report => `
-            <div class="report-card" data-report-id="${this.escapeHtml(report.id)}">
+        container.innerHTML = this.sortReports(reports).map(report => `
+            <div class="report-card${report.urgent ? ' is-urgent' : ''}" data-report-id="${this.escapeHtml(report.id)}">
                 <div class="report-card-header">
                     <div class="report-card-title">
-                        <h4>${this.truncate(report.description, 100)}</h4>
+                        <h4>${this.urgentBadge(report)}${this.truncate(report.description, 100)}</h4>
                         <div class="report-card-meta">
                             <span class="report-meta-item">🚗 ${this.escapeHtml(report.caravan)}</span>
                             <span class="report-meta-item">📍 ${this.escapeHtml(report.region)}</span>
+                            ${report.category ? `<span class="report-meta-item">📂 ${this.getCategoryLabel(report.category)}</span>` : ''}
+                            ${report.stage ? `<span class="report-meta-item">🧭 ${this.getStageLabel(report.stage)}</span>` : ''}
                             <span class="report-meta-item">🏷️ ${this.getTypeLabel(report.type)}</span>
                             ${showDept ? `<span class="report-meta-item">👤 ${this.getDepartmentLabel(report.assignedTo)}</span>` : ''}
                         </div>
@@ -228,7 +212,7 @@ const dashboard = {
         const container = document.getElementById('activity-list');
         if (!container) return;
 
-        const recent = this.sortNewestFirst(this.visibleReports()).slice(0, 5);
+        const recent = this.sortReports(this.visibleReports()).slice(0, 5);
 
         if (recent.length === 0) {
             container.innerHTML = '<p class="no-activity">هنوز فعالیتی ثبت نشده است</p>';
@@ -239,7 +223,7 @@ const dashboard = {
             <div class="activity-item" data-report-id="${this.escapeHtml(report.id)}" style="cursor: pointer;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-sm);">
                     <div>
-                        <p><strong>${this.truncate(report.description, 80)}</strong></p>
+                        <p><strong>${this.urgentBadge(report)}${this.truncate(report.description, 80)}</strong></p>
                         <p style="font-size: 0.875rem; color: var(--text-light); margin-top: var(--spacing-xs)">
                             🚗 ${this.escapeHtml(report.caravan)} • ${this.getTypeLabel(report.type)}
                         </p>
@@ -253,7 +237,7 @@ const dashboard = {
     // Admin only: open/answered counts per department
     renderDepartmentSummary() {
         const container = document.getElementById('department-summary-body');
-        if (!container || this.getRole() !== 'admin') return;
+        if (!container || !this.isManager()) return;
 
         container.innerHTML = Object.keys(DEPARTMENT_LABELS).map(dept => {
             const reports = this.reports.filter(r => r.assignedTo === dept);
@@ -273,16 +257,15 @@ const dashboard = {
     // ---------- Labels / helpers ----------
 
     getTypeLabel(type) {
-        const labels = {
-            'registration': 'فرآیند ثبت‌نام',
-            'flight': 'پرواز',
-            'food': 'تغذیه',
-            'accommodation': 'اسکان',
-            'transport': 'نقل‌قول',
-            'shopping': 'خرید',
-            'other': 'سایر'
-        };
-        return labels[type] || this.escapeHtml(type);
+        return TYPE_LABELS[type] || this.escapeHtml(type);
+    },
+
+    getCategoryLabel(category) {
+        return CATEGORY_LABELS[category] || this.escapeHtml(category);
+    },
+
+    getStageLabel(stage) {
+        return STAGE_LABELS[stage] || this.escapeHtml(stage);
     },
 
     getDepartmentLabel(dept) {

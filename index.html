@@ -31,10 +31,16 @@
                 </div>
 
                 <button type="submit" class="btn btn-primary">ورود به سامانه</button>
-                <p class="auth-switch">همکار افتخاری هستید و حساب ندارید؟ <a href="#" data-auth-switch="register">ثبت‌نام کنید</a></p>
+                <p class="auth-switch">کد دعوت همکار افتخاری دارید؟ <a href="#" data-auth-switch="register">ثبت‌نام کنید</a></p>
             </form>
 
             <form id="register-form" class="login-form hidden">
+                <p class="register-note">ثبت‌نام فقط برای همکاران افتخاری منتخب است. کد دعوت را از هماهنگ‌کننده همکاران افتخاری دریافت می‌کنید.</p>
+                <div class="form-group">
+                    <label for="reg-invite">کد دعوت</label>
+                    <input type="text" id="reg-invite" required maxlength="20" dir="ltr" autocomplete="off" spellcheck="false" placeholder="مثلاً K7MZ2QRA">
+                    <p id="reg-invite-info" class="invite-info" aria-live="polite"></p>
+                </div>
                 <div class="form-group">
                     <label for="reg-name">نام و نام خانوادگی</label>
                     <input type="text" id="reg-name" required maxlength="80" autocomplete="name">
@@ -60,7 +66,7 @@
             </form>
 
             <div class="login-info">
-                <p>مسئولین بخش‌ها و مدیر با نام کاربری و رمزی که از مدیر سامانه گرفته‌اند وارد شوند.</p>
+                <p>هماهنگ‌کننده، مسئولین و مدیر با نام کاربری و رمزی که از مدیر سامانه گرفته‌اند وارد شوند.</p>
             </div>
         </div>
     </div>
@@ -86,6 +92,7 @@
                 <a href="#" class="nav-link active" data-view="home">🏠 داشبورد</a>
                 <a href="#" class="nav-link" data-view="honorary" data-roles="honorary">📋 ثبت گزارش</a>
                 <a href="#" class="nav-link" data-view="reports" id="nav-reports">📰 گزارش‌ها</a>
+                <a href="#" class="nav-link hidden" data-view="team" data-roles="manager">👥 کاروان‌ها و همکاران</a>
             </div>
 
             <div class="nav-section">
@@ -141,7 +148,7 @@
                     </div>
                 </div>
 
-                <div class="recent-activity hidden" data-roles="admin">
+                <div class="recent-activity hidden" data-roles="manager">
                     <h3>وضعیت گزارش‌ها به تفکیک مسئول</h3>
                     <div class="table-wrapper">
                         <table class="summary-table">
@@ -175,29 +182,32 @@
                 </div>
 
                 <form id="report-form" class="report-form">
+                    <p id="report-caravan-info" class="caravan-info"></p>
+
+                    <fieldset class="form-group category-group">
+                        <legend>دسته گزارش *</legend>
+                        <div class="category-options">
+                            <label class="category-option">
+                                <input type="radio" name="category" value="process" required>
+                                <span><strong>تخلف یا ایراد فرآیندی</strong><small>مثل گرفتن وجه نقد، کم بودن جلسات، حاضر نشدن مدیر کاروان</small></span>
+                            </label>
+                            <label class="category-option">
+                                <input type="radio" name="category" value="trip">
+                                <span><strong>مشکل سفر</strong><small>مثل پرواز، غذا، اسکان، جابه‌جایی، حادثه</small></span>
+                            </label>
+                        </div>
+                        <p id="category-hint" class="field-hint"></p>
+                    </fieldset>
+
                     <div class="form-grid">
                         <div class="form-group">
-                            <label for="province">نام استان *</label>
-                            <select id="province" name="province" required>
-                                <option value="">انتخاب کنید</option>
-                                <option value="تهران">تهران</option>
-                                <option value="اصفهان">اصفهان</option>
-                                <option value="خوزستان">خوزستان</option>
-                                <option value="فارس">فارس</option>
-                                <option value="آذربایجان شرقی">آذربایجان شرقی</option>
-                                <option value="آذربایجان غربی">آذربایجان غربی</option>
-                                <option value="کرمانشاه">کرمانشاه</option>
-                                <option value="مرکزی">مرکزی</option>
-                                <option value="خراسان رضوی">خراسان رضوی</option>
-                                <option value="سمنان">سمنان</option>
-                            </select>
+                            <label for="stage">مرحله سفر *</label>
+                            <select id="stage" name="stage" required></select>
                         </div>
 
                         <div class="form-group">
-                            <label for="caravan">نام کاروان *</label>
-                            <select id="caravan" name="caravan" required>
-                                <option value="">انتخاب کنید</option>
-                            </select>
+                            <label for="report-type">موضوع *</label>
+                            <select id="report-type" name="report-type" required disabled></select>
                         </div>
 
                         <div class="form-group">
@@ -213,24 +223,17 @@
                         </div>
                     </div>
 
-                    <div class="form-group">
-                        <label for="report-type">نوع مشکل *</label>
-                        <select id="report-type" name="report-type" required>
-                            <option value="">انتخاب کنید</option>
-                            <option value="registration">فرآیند ثبت‌نام</option>
-                            <option value="flight">مسائل پرواز</option>
-                            <option value="food">مسائل تغذیه</option>
-                            <option value="accommodation">مسائل اسکان</option>
-                            <option value="transport">مسائل نقل‌قول</option>
-                            <option value="shopping">مسائل خرید</option>
-                            <option value="other">سایر موارد</option>
-                        </select>
-                    </div>
+                    <label class="urgent-option">
+                        <input type="checkbox" id="urgent" name="urgent">
+                        <span><strong>🚨 فوری است</strong><small>فقط برای اتفاقی که باید همین حالا دیده شود؛ مثل حادثه، خطر برای زائران یا مشکلی که با تأخیر جبران‌ناپذیر می‌شود</small></span>
+                    </label>
 
                     <div class="form-group">
                         <label for="description">توضیحات *</label>
                         <textarea id="description" name="description" rows="5" required placeholder="شرح کامل مشکل یا مسئله خود را بنویسید..."></textarea>
                     </div>
+
+                    <p class="privacy-note">لطفاً مسائل شخصی را اینجا مطرح نکنید؛ این سامانه برای گزارش مشکلات کاروان و فرآیندهاست تا سریع پیگیری شوند.</p>
 
                     <button type="submit" class="btn btn-primary btn-large">ارسال گزارش</button>
                 </form>
@@ -253,33 +256,116 @@
                             <option value="answered">پاسخ داده شد</option>
                         </select>
                     </div>
-                    <div class="filter-group hidden" data-roles="admin">
+                    <div class="filter-group hidden" data-roles="manager">
                         <label for="filter-department">مسئول:</label>
-                        <select id="filter-department">
-                            <option value="all">همه</option>
-                            <option value="nutrition">ناظر تغذیه</option>
-                            <option value="accommodation">ناظر اسکان</option>
-                            <option value="transport">ناظر نقل‌قول</option>
-                            <option value="regional">بازرس منطقه</option>
-                        </select>
+                        <select id="filter-department"></select>
                     </div>
                     <div class="filter-group">
-                        <label for="filter-type">نوع:</label>
-                        <select id="filter-type">
-                            <option value="all">همه</option>
-                            <option value="registration">فرآیند ثبت‌نام</option>
-                            <option value="flight">مسائل پرواز</option>
-                            <option value="food">مسائل تغذیه</option>
-                            <option value="accommodation">مسائل اسکان</option>
-                            <option value="transport">مسائل نقل‌قول</option>
-                            <option value="shopping">مسائل خرید</option>
-                            <option value="other">سایر موارد</option>
-                        </select>
+                        <label for="filter-category">دسته:</label>
+                        <select id="filter-category"></select>
                     </div>
+                    <div class="filter-group">
+                        <label for="filter-type">موضوع:</label>
+                        <select id="filter-type"></select>
+                    </div>
+                    <label class="filter-group checkbox-row">
+                        <input type="checkbox" id="filter-urgent">
+                        <span>فقط فوری‌ها</span>
+                    </label>
                 </div>
 
                 <div class="reports-list" id="reports-container">
                     <p class="no-reports">هنوز هیچ گزارشی ثبت نشده است</p>
+                </div>
+            </section>
+
+            <!-- Team View: caravans, invites and honorary staff (admin & coordinator) -->
+            <section id="view-team" class="view hidden">
+                <div class="view-header">
+                    <h2>👥 کاروان‌ها و همکاران افتخاری</h2>
+                    <p>از هر کاروان دو خانم و دو آقا به عنوان همکار افتخاری انتخاب می‌شوند. برای هر نفر یک کد دعوت بسازید و پیام دعوت را در پیام‌رسان برایش بفرستید.</p>
+                </div>
+
+                <div class="team-forms">
+                    <form id="caravan-form" class="panel-card">
+                        <h3>افزودن کاروان</h3>
+                        <div class="form-group">
+                            <label for="caravan-province">استان</label>
+                            <select id="caravan-province" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label for="caravan-name">نام یا شماره کاروان</label>
+                            <input type="text" id="caravan-name" required maxlength="100" placeholder="مثلاً کاروان ۱۲۳">
+                        </div>
+                        <button type="submit" class="btn btn-primary">افزودن کاروان</button>
+                    </form>
+
+                    <form id="invite-form" class="panel-card">
+                        <h3>ساخت کد دعوت</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="invite-caravan">کاروان</label>
+                                <select id="invite-caravan" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="invite-gender">جنسیت</label>
+                                <select id="invite-gender" required></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="invite-name">نام فرد منتخب (اختیاری)</label>
+                                <input type="text" id="invite-name" maxlength="80">
+                            </div>
+                            <div class="form-group">
+                                <label for="invite-phone">شماره همراه (اختیاری)</label>
+                                <input type="tel" id="invite-phone" maxlength="20" dir="ltr">
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary">ساخت کد دعوت</button>
+
+                        <div id="invite-result" class="invite-result hidden" aria-live="polite">
+                            <p>کد دعوت: <strong id="invite-result-code" dir="ltr"></strong></p>
+                            <label for="invite-result-text">پیام دعوت (برای فرستادن در بله، ایتا یا واتساپ):</label>
+                            <textarea id="invite-result-text" rows="7" readonly></textarea>
+                            <button type="button" class="btn btn-outline" data-action="copy-invite">کپی پیام دعوت</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>کاروان‌ها</h3>
+                    <div class="table-wrapper">
+                        <table class="summary-table team-table">
+                            <thead>
+                                <tr><th>استان</th><th>کاروان</th><th>همکاران خانم</th><th>همکاران آقا</th></tr>
+                            </thead>
+                            <tbody id="caravan-table-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="unassigned-box" class="recent-activity hidden">
+                    <h3>همکارانی که به کاروانی وصل نیستند</h3>
+                    <p class="field-hint">این افراد پیش از راه‌اندازی کد دعوت ثبت‌نام کرده‌اند و تا به کاروانی وصل نشوند نمی‌توانند گزارش ثبت کنند.</p>
+                    <div class="table-wrapper">
+                        <table class="summary-table team-table">
+                            <thead>
+                                <tr><th>نام</th><th>نام کاربری</th><th>کاروان</th><th>جنسیت</th><th></th></tr>
+                            </thead>
+                            <tbody id="unassigned-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>کدهای دعوت</h3>
+                    <div class="table-wrapper">
+                        <table class="summary-table team-table">
+                            <thead>
+                                <tr><th>کد</th><th>کاروان</th><th>جنسیت</th><th>نام</th><th>وضعیت</th><th></th></tr>
+                            </thead>
+                            <tbody id="invite-table-body"></tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
 
@@ -363,11 +449,13 @@
         </div>
     </div>
 
+    <script src="scripts/constants.js"></script>
     <script src="scripts/api.js"></script>
     <script src="scripts/router.js"></script>
     <script src="scripts/auth.js"></script>
     <script src="scripts/dashboard.js"></script>
     <script src="scripts/honoree.js"></script>
     <script src="scripts/report-detail.js"></script>
+    <script src="scripts/team.js"></script>
 </body>
 </html>

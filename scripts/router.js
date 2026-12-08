@@ -39,6 +39,7 @@ const router = {
         if (targetView) {
             targetView.classList.remove('hidden');
             this.currentPage = view;
+            if (view === 'team' && window.team) team.load();
 
             // Update nav links
             navLinks.forEach(link => {

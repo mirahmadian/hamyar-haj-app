@@ -907,3 +907,272 @@ body {
     opacity: 0.6;
     cursor: wait;
 }
+
+/* ---------- Report categories, urgency ---------- */
+.urgent-badge {
+    display: inline-block;
+    margin-inline-end: var(--spacing-xs);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fff5f5;
+    color: #c53030;
+    border: 1px solid #feb2b2;
+    font-size: 0.75rem;
+    font-weight: 700;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.report-card.is-urgent {
+    border-inline-start: 4px solid var(--danger-color);
+}
+
+.caravan-info {
+    margin-bottom: var(--spacing-md);
+    padding: var(--spacing-sm);
+    border-radius: var(--radius-md);
+    background: #ebf8ff;
+    color: var(--primary-dark);
+    font-weight: 600;
+}
+
+.caravan-info.is-warning {
+    background: #fffaf0;
+    color: #9c4221;
+    font-weight: 500;
+}
+
+.category-group {
+    border: 0;
+    padding: 0;
+    margin: 0 0 var(--spacing-md);
+}
+
+.category-group legend {
+    font-weight: 600;
+    margin-bottom: var(--spacing-xs);
+    color: var(--text-primary);
+}
+
+.category-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: var(--spacing-sm);
+}
+
+.category-option,
+.urgent-option {
+    display: flex;
+    gap: var(--spacing-xs);
+    align-items: flex-start;
+    padding: var(--spacing-sm);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    transition: border-color var(--transition-fast), background var(--transition-fast);
+}
+
+.category-option:has(input:checked) {
+    border-color: var(--primary-color);
+    background: #ebf8ff;
+}
+
+.urgent-option {
+    margin-bottom: var(--spacing-md);
+}
+
+.urgent-option:has(input:checked) {
+    border-color: var(--danger-color);
+    background: #fff5f5;
+}
+
+.category-option input,
+.urgent-option input,
+.checkbox-row input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    flex: none;
+    accent-color: var(--primary-color);
+}
+
+.category-option span,
+.urgent-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.category-option small,
+.urgent-option small {
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+.field-hint {
+    margin-top: var(--spacing-xs);
+    color: var(--text-light);
+    font-size: 0.875rem;
+}
+
+.privacy-note {
+    margin-bottom: var(--spacing-md);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+}
+
+.checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-xs);
+    cursor: pointer;
+}
+
+.action-form .checkbox-row {
+    margin-bottom: var(--spacing-md);
+    align-items: flex-start;
+}
+
+/* ---------- Registration with invite ---------- */
+.register-note {
+    margin-bottom: var(--spacing-md);
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.invite-info {
+    margin-top: var(--spacing-xs);
+    font-size: 0.875rem;
+}
+
+.invite-info.is-valid {
+    color: #276749;
+}
+
+.invite-info.is-invalid {
+    color: #c53030;
+}
+
+/* ---------- Team view ---------- */
+.team-forms {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: var(--spacing-md);
+    margin-bottom: var(--spacing-lg);
+}
+
+.panel-card {
+    background: white;
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+}
+
+.panel-card h3 {
+    margin-bottom: var(--spacing-md);
+}
+
+.invite-result {
+    margin-top: var(--spacing-md);
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    background: #f0fff4;
+    border: 1px solid #9ae6b4;
+}
+
+.invite-result textarea {
+    width: 100%;
+    margin: var(--spacing-xs) 0 var(--spacing-sm);
+    font-family: inherit;
+    font-size: 0.9rem;
+    padding: var(--spacing-xs);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    resize: vertical;
+}
+
+.team-table td {
+    vertical-align: top;
+}
+
+.count-chip {
+    display: inline-block;
+    padding: 2px 8px;
+    margin-inline-end: 4px;
+    border-radius: 999px;
+    background: #fefcbf;
+    color: #744210;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.count-chip.is-full {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.count-chip.is-open {
+    background: #e2e8f0;
+    color: var(--text-secondary);
+}
+
+.member-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+}
+
+.member small {
+    color: var(--text-light);
+}
+
+.btn-link {
+    background: none;
+    border: 0;
+    padding: 4px 0;
+    min-height: 32px;
+    color: var(--primary-color);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-link.danger {
+    color: #c53030;
+}
+
+.btn-small {
+    padding: 6px 12px;
+    font-size: 0.85rem;
+}
+
+.code-cell {
+    font-family: ui-monospace, Consolas, monospace;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+}
+
+.actions-cell {
+    white-space: nowrap;
+}
+
+.empty-cell {
+    text-align: center;
+    color: var(--text-light);
+    padding: var(--spacing-md);
+}
+
+.team-table select {
+    min-width: 120px;
+    padding: 6px;
+    font-family: inherit;
+}
+
+@media (max-width: 900px) {
+    .team-forms {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

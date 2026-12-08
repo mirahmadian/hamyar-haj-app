@@ -26,10 +26,10 @@ const reportDetail = {
     permissions(report) {
         const user = auth.getCurrentUser();
         if (!user) return { view: false };
-        if (user.type === 'admin') return { view: true, manage: true, assign: true };
+        if (dashboard.isManager(user.type)) return { view: true, manage: true, assign: true };
         if (dashboard.isOfficer(user.type)) {
             const own = report.assignedTo === user.type;
-            return { view: own, manage: own, assign: false };
+            return { view: own, manage: own, assign: false, returnToCoordinator: own };
         }
         if (user.type === 'honorary') return { view: report.createdBy === user.id };
         return { view: false };
@@ -63,7 +63,7 @@ const reportDetail = {
         const info = `
             <div class="detail-header">
                 <div>
-                    <h2>گزارش ${esc(report.id)}</h2>
+                    <h2>${dashboard.urgentBadge(report)}گزارش ${esc(report.id)}</h2>
                     <p class="detail-date">ثبت: ${dashboard.formatDate(report.createdAt, true)}</p>
                 </div>
                 ${dashboard.statusBadge(report.status)}
@@ -73,7 +73,9 @@ const reportDetail = {
                 <div><dt>استان</dt><dd>${esc(report.province)}</dd></div>
                 <div><dt>کاروان</dt><dd>${esc(report.caravan)}</dd></div>
                 <div><dt>منطقه</dt><dd>${esc(report.region)}</dd></div>
-                <div><dt>نوع مشکل</dt><dd>${dashboard.getTypeLabel(report.type)}</dd></div>
+                ${report.category ? `<div><dt>دسته</dt><dd>${dashboard.getCategoryLabel(report.category)}</dd></div>` : ''}
+                ${report.stage ? `<div><dt>مرحله سفر</dt><dd>${dashboard.getStageLabel(report.stage)}</dd></div>` : ''}
+                <div><dt>موضوع</dt><dd>${dashboard.getTypeLabel(report.type)}</dd></div>
                 <div><dt>ارجاع به</dt><dd>${dashboard.getDepartmentLabel(report.assignedTo)}</dd></div>
                 <div><dt>آخرین به‌روزرسانی</dt><dd>${dashboard.formatDate(report.updatedAt, true)}</dd></div>
             </dl>
@@ -121,6 +123,11 @@ const reportDetail = {
                     <label for="action-reply">پاسخ به همکار افتخاری</label>
                     <textarea id="action-reply" rows="4" placeholder="پاسخ خود را بنویسید...">${dashboard.escapeHtml(report.reply || '')}</textarea>
                 </div>
+                ${perms.returnToCoordinator ? `
+                <label class="checkbox-row">
+                    <input type="checkbox" id="action-return">
+                    <span>بازگرداندن گزارش به هماهنگ‌کننده همکاران افتخاری (گزارش از فهرست شما خارج می‌شود)</span>
+                </label>` : ''}
                 <div class="modal-actions">
                     <button type="submit" class="btn btn-primary">ذخیره</button>
                     <button type="button" class="btn btn-outline" data-close-modal>انصراف</button>
@@ -161,7 +168,10 @@ const reportDetail = {
         const status = document.getElementById('action-status').value;
         const reply = document.getElementById('action-reply').value.trim();
         const assignSelect = document.getElementById('action-assign');
-        const assignedTo = perms.assign && assignSelect ? assignSelect.value : report.assignedTo;
+        const returnBox = document.getElementById('action-return');
+        let assignedTo = report.assignedTo;
+        if (perms.assign && assignSelect) assignedTo = assignSelect.value;
+        else if (perms.returnToCoordinator && returnBox && returnBox.checked) assignedTo = 'coordinator';
 
         if (status === 'answered' && !reply) {
             auth.showToast('برای «پاسخ داده شد» باید متن پاسخ را بنویسید.', 'error');
@@ -178,7 +188,7 @@ const reportDetail = {
         auth.setBusy(form, true);
         try {
             const data = { status, reply };
-            if (perms.assign) data.assignedTo = assignedTo;
+            if (assignedTo !== report.assignedTo) data.assignedTo = assignedTo;
             await api.updateReport(report.id, data);
         } catch (e) {
             auth.showToast(e.message, 'error');

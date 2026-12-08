@@ -1,18 +1,4 @@
-// Honoree Module
-
-// Sample caravan list per province — replace with the real list.
-const CARAVANS_BY_PROVINCE = {
-    'تهران': ['کاروان ۱۰۱ تهران', 'کاروان ۱۰۲ تهران', 'کاروان ۱۰۳ تهران'],
-    'اصفهان': ['کاروان ۲۰۱ اصفهان', 'کاروان ۲۰۲ اصفهان'],
-    'خوزستان': ['کاروان ۳۰۱ خوزستان', 'کاروان ۳۰۲ خوزستان'],
-    'فارس': ['کاروان ۴۰۱ فارس', 'کاروان ۴۰۲ فارس'],
-    'آذربایجان شرقی': ['کاروان ۵۰۱ آذربایجان شرقی', 'کاروان ۵۰۲ آذربایجان شرقی'],
-    'آذربایجان غربی': ['کاروان ۶۰۱ آذربایجان غربی', 'کاروان ۶۰۲ آذربایجان غربی'],
-    'کرمانشاه': ['کاروان ۷۰۱ کرمانشاه', 'کاروان ۷۰۲ کرمانشاه'],
-    'مرکزی': ['کاروان ۸۰۱ مرکزی', 'کاروان ۸۰۲ مرکزی'],
-    'خراسان رضوی': ['کاروان ۹۰۱ خراسان رضوی', 'کاروان ۹۰۲ خراسان رضوی'],
-    'سمنان': ['کاروان ۱۰۰۱ سمنان', 'کاروان ۱۰۰۲ سمنان']
-};
+// Honoree Module: report form and profile for honorary staff
 
 const honoree = {
     get currentUser() {
@@ -20,8 +6,9 @@ const honoree = {
     },
 
     init() {
+        fillSelect(document.getElementById('stage'), STAGE_LABELS, { value: '', label: 'انتخاب کنید' });
         this.setupEventListeners();
-        this.populateCaravans('');
+        this.updateTypes('');
     },
 
     setupEventListeners() {
@@ -31,12 +18,11 @@ const honoree = {
                 e.preventDefault();
                 this.submitReport();
             });
-        }
-
-        const provinceSelect = document.getElementById('province');
-        if (provinceSelect) {
-            provinceSelect.addEventListener('change', () => {
-                this.populateCaravans(provinceSelect.value);
+            reportForm.addEventListener('change', (e) => {
+                if (e.target.name === 'category') this.updateTypes(e.target.value);
+            });
+            reportForm.addEventListener('reset', () => {
+                setTimeout(() => this.updateTypes(''), 0);
             });
         }
 
@@ -58,26 +44,26 @@ const honoree = {
         });
     },
 
-    populateCaravans(province) {
-        const caravanSelect = document.getElementById('caravan');
-        if (!caravanSelect) return;
+    // Topic list depends on the chosen category
+    updateTypes(category) {
+        const typeSelect = document.getElementById('report-type');
+        const hint = document.getElementById('category-hint');
+        const types = TYPES_BY_CATEGORY[category] || [];
+        const entries = Object.fromEntries(types.map(t => [t, TYPE_LABELS[t]]));
+        fillSelect(typeSelect, entries, { value: '', label: category ? 'انتخاب کنید' : 'ابتدا دسته گزارش را انتخاب کنید' });
+        typeSelect.disabled = types.length === 0;
+        if (hint) hint.textContent = CATEGORY_HINTS[category] || '';
+    },
 
-        const caravans = CARAVANS_BY_PROVINCE[province] || [];
-        caravanSelect.innerHTML = '';
-
-        const placeholder = document.createElement('option');
-        placeholder.value = '';
-        placeholder.textContent = province ? 'انتخاب کنید' : 'ابتدا استان را انتخاب کنید';
-        caravanSelect.appendChild(placeholder);
-
-        caravans.forEach(name => {
-            const option = document.createElement('option');
-            option.value = name;
-            option.textContent = name;
-            caravanSelect.appendChild(option);
-        });
-
-        caravanSelect.disabled = caravans.length === 0;
+    // Show which caravan reports are sent for (set from the user's account)
+    showCaravan() {
+        const el = document.getElementById('report-caravan-info');
+        if (!el) return;
+        const caravan = this.currentUser && this.currentUser.caravan;
+        el.textContent = caravan
+            ? `🚗 کاروان ${caravan.name} — استان ${caravan.province}`
+            : 'حساب شما هنوز به کاروانی وصل نشده است؛ تا وقتی هماهنگ‌کننده آن را وصل نکند نمی‌توانید گزارش ثبت کنید.';
+        el.classList.toggle('is-warning', !caravan);
     },
 
     async submitReport() {
@@ -85,17 +71,23 @@ const honoree = {
             auth.showToast('ثبت گزارش فقط برای همکاران افتخاری است.', 'error');
             return;
         }
+        if (!this.currentUser.caravan) {
+            auth.showToast('حساب شما به کاروانی وصل نیست؛ با هماهنگ‌کننده تماس بگیرید.', 'error');
+            return;
+        }
 
         const form = document.getElementById('report-form');
+        const checkedCategory = form.querySelector('input[name="category"]:checked');
         const data = {
-            province: document.getElementById('province').value,
-            caravan: document.getElementById('caravan').value,
-            region: document.getElementById('region').value,
+            category: checkedCategory ? checkedCategory.value : '',
+            stage: document.getElementById('stage').value,
             type: document.getElementById('report-type').value,
+            region: document.getElementById('region').value,
+            urgent: document.getElementById('urgent').checked,
             description: document.getElementById('description').value.trim()
         };
 
-        if (!data.province || !data.caravan || !data.region || !data.type || !data.description) {
+        if (!data.category || !data.stage || !data.type || !data.region || !data.description) {
             auth.showToast('لطفاً تمام فیلدها را پر کنید.', 'error');
             return;
         }
@@ -104,7 +96,6 @@ const honoree = {
         try {
             await api.createReport(data);
             form.reset();
-            this.populateCaravans('');
             await dashboard.load();
             auth.showToast('گزارش شما با موفقیت ثبت شد و به مسئول مربوطه ارجاع داده شد.');
         } catch (e) {
