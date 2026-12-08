@@ -192,9 +192,15 @@
                     <a href="#" class="nav-link hidden" data-view="import" data-roles="manager"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg><span class="nav-label">ورود همکاران از اکسل</span></a>
                 </div>
 
+                <div class="nav-section hidden" data-roles="admin">
+                    <h3>مدیریت سامانه</h3>
+                    <a href="#" class="nav-link" data-view="users" data-roles="admin"><svg class="icon"><use href="#i-user-plus"></use></svg><span class="nav-label">کاربران سامانه</span></a>
+                    <a href="#" class="nav-link" data-view="regions" data-roles="admin"><svg class="icon"><use href="#i-map"></use></svg><span class="nav-label">مناطق مکه و مدینه</span></a>
+                </div>
+
                 <div class="nav-section">
                     <h3>اطلاع‌رسانی</h3>
-                    <a href="#" class="nav-link" data-view="education"><svg class="icon"><use href="#i-book-open"></use></svg><span class="nav-label">آموزش و سوالات متداول</span></a>
+                    <a href="#" class="nav-link" data-view="education"><svg class="icon"><use href="#i-book-open"></use></svg><span class="nav-label">راهنما و سوالات متداول</span></a>
                 </div>
 
                 <div class="nav-section">
@@ -422,16 +428,9 @@
                     </div>
 
                     <div class="wizard-panel hidden" data-step="2">
-                        <div class="form-group">
-                            <label for="region">منطقه <span class="req">*</span></label>
-                            <select id="region" name="region" required>
-                                <option value="">انتخاب کنید</option>
-                                <option value="تهران">تهران</option>
-                                <option value="صفه‌ان">صفه‌ان</option>
-                                <option value="کرج">کرج</option>
-                                <option value="قزوین">قزوین</option>
-                                <option value="چند ایران">چند ایران</option>
-                            </select>
+                        <div id="region-group" class="form-group hidden">
+                            <label for="region" id="region-label">منطقه <span class="req">*</span></label>
+                            <select id="region" name="region" required></select>
                         </div>
 
                         <div id="hotel-group" class="form-group hidden">
@@ -666,45 +665,182 @@
                 </div>
             </section>
 
+            <!-- System admin: accounts -->
+            <section id="view-users" class="view hidden">
+                <div class="view-header">
+                    <h2><svg class="icon"><use href="#i-user-plus"></use></svg>کاربران سامانه</h2>
+                    <p>برای مسئولین، ناظران و همکاران حساب بسازید و نقش هر کس را تعیین کنید. همکاران افتخاری معمولاً با کد دعوت ثبت‌نام می‌کنند؛ این بخش برای وقتی است که خودتان حساب را می‌سازید.</p>
+                </div>
+
+                <div class="team-forms">
+                    <form id="user-form" class="panel-card" novalidate>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-user-plus"></use></svg>ساخت حساب جدید</h3></div>
+                        <div class="form-group">
+                            <label for="new-user-name">نام و نام خانوادگی <span class="req">*</span></label>
+                            <input type="text" id="new-user-name" required maxlength="80" autocomplete="off">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-role">نقش <span class="req">*</span></label>
+                            <select id="new-user-role" required></select>
+                        </div>
+                        <div id="new-user-honorary" class="hidden">
+                            <div class="form-group">
+                                <label for="new-user-caravan">کاروان</label>
+                                <select id="new-user-caravan"></select>
+                                <p class="field-hint">اگر الان مشخص نیست، بعداً از صفحه «کاروان‌ها و همکاران» به کاروان وصلش کنید.</p>
+                            </div>
+                            <div id="new-user-gender-group" class="form-group hidden">
+                                <label for="new-user-gender">جنسیت <span class="req">*</span></label>
+                                <select id="new-user-gender"></select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-username">نام کاربری <span class="req">*</span></label>
+                            <input type="text" id="new-user-username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]+" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثلاً a.rezaei">
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-password">رمز عبور <span class="req">*</span></label>
+                            <div class="input-icon">
+                                <svg class="icon"><use href="#i-lock"></use></svg>
+                                <input type="password" id="new-user-password" required minlength="6" dir="ltr" autocomplete="new-password">
+                                <button type="button" class="input-action" data-toggle-password="new-user-password" aria-label="نمایش رمز عبور"><svg class="icon"><use href="#i-eye"></use></svg></button>
+                            </div>
+                            <button type="button" class="btn-link" data-action="generate-password"><svg class="icon"><use href="#i-key-round"></use></svg>ساخت رمز تصادفی</button>
+                        </div>
+                        <div class="form-group">
+                            <label for="new-user-phone">شماره همراه <small>(اختیاری)</small></label>
+                            <input type="tel" id="new-user-phone" maxlength="20" dir="ltr" inputmode="tel" placeholder="0912xxxxxxx">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block"><svg class="icon"><use href="#i-user-plus"></use></svg>ساخت حساب</button>
+
+                        <div id="user-result" class="invite-result hidden" aria-live="polite">
+                            <label for="user-result-text">اطلاعات ورود (فقط برای خود فرد بفرستید):</label>
+                            <textarea id="user-result-text" rows="9" readonly></textarea>
+                            <button type="button" class="btn btn-outline" data-action="copy-account"><svg class="icon"><use href="#i-copy"></use></svg>کپی اطلاعات ورود</button>
+                        </div>
+                    </form>
+
+                    <div class="panel-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-users"></use></svg>همه کاربران</h3></div>
+                        <div id="users-summary" class="users-summary"></div>
+                        <div class="table-wrapper">
+                            <table class="summary-table table-cards">
+                                <thead>
+                                    <tr><th>نام</th><th>نام کاربری</th><th>نقش</th><th>کاروان</th><th>شماره همراه</th></tr>
+                                </thead>
+                                <tbody id="users-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- System admin: regions of Makkah and Madinah -->
+            <section id="view-regions" class="view hidden">
+                <div class="view-header">
+                    <h2><svg class="icon"><use href="#i-map"></use></svg>مناطق مکه و مدینه</h2>
+                    <p>مناطقی که اینجا تعریف می‌کنید، در فرم ثبت گزارش برای مرحله «اقامت در مکه» یا «اقامت در مدینه» به همکاران نشان داده می‌شود.</p>
+                </div>
+
+                <div class="regions-grid">
+                    <div class="panel-card region-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-map-pin"></use></svg>مکه مکرمه</h3><span class="count-chip is-open" id="regions-makkah-count"></span></div>
+                        <form class="region-form" data-region-form="makkah">
+                            <input type="text" maxlength="60" placeholder="نام منطقه جدید در مکه" aria-label="نام منطقه جدید در مکه" required>
+                            <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-plus"></use></svg>افزودن</button>
+                        </form>
+                        <ul class="region-list" id="regions-makkah"></ul>
+                    </div>
+                    <div class="panel-card region-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-map-pin"></use></svg>مدینه منوره</h3><span class="count-chip is-open" id="regions-madinah-count"></span></div>
+                        <form class="region-form" data-region-form="madinah">
+                            <input type="text" maxlength="60" placeholder="نام منطقه جدید در مدینه" aria-label="نام منطقه جدید در مدینه" required>
+                            <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-plus"></use></svg>افزودن</button>
+                        </form>
+                        <ul class="region-list" id="regions-madinah"></ul>
+                    </div>
+                </div>
+            </section>
+
             <!-- Education/FAQ View -->
             <section id="view-education" class="view hidden">
                 <div class="view-header">
-                    <h2><svg class="icon"><use href="#i-book-open"></use></svg>آموزش و سوالات متداول</h2>
-                    <p>پاسخ به سوالات شما درباره پروژه</p>
+                    <h2><svg class="icon"><use href="#i-book-open"></use></svg>راهنما و سوالات متداول</h2>
+                    <p>شیوه کار با سامانه و پاسخ پرسش‌های رایج همکاران افتخاری</p>
+                </div>
+
+                <div class="panel-card guide-card">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-list-checks"></use></svg>کار با سامانه در چهار قدم</h3></div>
+                    <ol class="import-steps">
+                        <li><strong>مشاهده کنید و یادداشت بردارید.</strong> هر جا روند کاروان یا خدمات سفر با قواعد و تعهدات نمی‌خواند، زمان، مکان و جزئیات را دقیق یادداشت کنید.</li>
+                        <li><strong>گزارش را ثبت کنید.</strong> از دکمه «ثبت گزارش» نوع گزارش، مرحله سفر و موضوع را انتخاب کنید، جزئیات را بنویسید و بفرستید.</li>
+                        <li><strong>پیگیری کنید.</strong> وضعیت هر گزارش در «گزارش‌های من» دیده می‌شود: ثبت شد، در حال بررسی، پاسخ داده شد.</li>
+                        <li><strong>پاسخ را بخوانید.</strong> وقتی مسئول پاسخ بدهد، زنگ بالای صفحه و برچسب «تازه» روی گزارش خبرتان می‌کند.</li>
+                    </ol>
                 </div>
 
                 <div class="faq-categories">
-                    <button class="faq-category-btn active" data-category="all">همه موارد</button>
-                    <button class="faq-category-btn" data-category="food">تغذیه</button>
-                    <button class="faq-category-btn" data-category="logistics">لجستیک</button>
-                    <button class="faq-category-btn" data-category="process">فرآیند کاروان</button>
-                    <button class="faq-category-btn" data-category="other">سایر موارد</button>
+                    <button type="button" class="faq-category-btn active" data-category="all">همه</button>
+                    <button type="button" class="faq-category-btn" data-category="report">ثبت گزارش</button>
+                    <button type="button" class="faq-category-btn" data-category="followup">پیگیری و پاسخ</button>
+                    <button type="button" class="faq-category-btn" data-category="account">حساب و کاروان</button>
                 </div>
 
                 <div class="faq-list" id="faq-container">
-                    <details class="faq-item" open>
-                        <summary><h3>چرا برنج هندی استفاده می‌شود؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
-                        <p>برنج هندی برای تأمین نیاز تغذیه‌ای بیش از ۸۰,۰۰۰ نفر مورد استفاده قرار می‌گیرد. این برنج با کیفیت بالا، مقوی و مناسب برای وجود‌آفرینی و تهیه غذا برای کاروان است. برنج ایرانی نیز در مجموعه مورد استفاده قرار می‌گیرد، اما برنج هندی به دلیل فرآورده بزرگتر و مناسب‌تر برای افزایش حجم خرده را در بهسازی ادخال می‌شود.</p>
+                    <details class="faq-item" data-category="report" open>
+                        <summary><h3>چه مواردی را باید گزارش کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>دو دسته گزارش در سامانه هست:
+«تخلف یا ایراد فرآیندی»: کاری که برخلاف قواعد و وظایف کاروان انجام شده؛ مثل ایراد در ثبت‌نام یا قرارداد، دریافت وجه نقد، کم بودن یا کیفیت پایین جلسات توجیهی و حاضر نبودن مدیر کاروان.
+«مشکل سفر»: مشکلی که در طول سفر پیش آمده؛ مثل پرواز، تغذیه، اسکان، نقل و انتقال، خرید، بهداشت و درمان یا حادثه.
+مسائل شخصی را اینجا مطرح نکنید.</p>
                     </details>
-
-                    <details class="faq-item">
-                        <summary><h3>چرا طول سفر ۳۵ روز است؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
-                        <p>طول سفر ۳۵ روز به دلیل چند عامل کلیدی است:
-                        1. مسافرت با راه‌دوزها از تهران به تهران (۱۱ روز)
-                        2. حضور در مراکز مختلف (۱۸ روز)
-                        3. مدت زمان پرواز برنامه‌ریزی شده
-                        4. امکان حضور تمام نفرات با برنامه یکپارچه
-                        5. تنظیم مجدد پروازهای مقاصد کمی کشور برای هماهنگی افراد</p>
+                    <details class="faq-item" data-category="report">
+                        <summary><h3>گزارش خوب چه ویژگی‌هایی دارد؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>آنچه خودتان دیده‌اید را بنویسید، نه شنیده‌ها را. زمان و مکان دقیق، افراد یا بخش مربوط و اثر مشکل بر زائران را ذکر کنید و از قضاوت شخصی پرهیز کنید. گزارش دقیق و مستند سریع‌تر پیگیری می‌شود.</p>
                     </details>
-
-                    <details class="faq-item">
-                        <summary><h3>چگونه می‌توانم گزارش مشکلی دهیم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
-                        <p>برای ثبت گزارش، از منوی پنل اصلی نام «ثبت گزارش» را انتخاب کنید و فرم را پر کنید. گزارش شما به صورت خودکار به مسئول مربوطه ارجاع داده می‌شود و پاسخ را دریافت خواهید کرد.</p>
+                    <details class="faq-item" data-category="report">
+                        <summary><h3>ثبت گزارش چند مرحله دارد؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>سه گام: ۱. نوع گزارش، مرحله سفر و موضوع؛ ۲. جزئیات (در مکه و مدینه، منطقه و هتل) و فوری بودن؛ ۳. شرح ماجرا. پیش از ارسال خلاصه انتخاب‌هایتان را می‌بینید و با «ثبت گزارش» آن را می‌فرستید.</p>
                     </details>
-
-                    <details class="faq-item">
-                        <summary><h3>چگونه اطلاعات کاروان را پیدا کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
-                        <p>در فرم ثبت نام، ابتدا نام استان خود را انتخاب کنید، سپس در منوی کشویی کاروان‌ها، نام کاروان مورد نظر را از بین لیست گزینه‌های موجود انتخاب کنید.</p>
+                    <details class="faq-item" data-category="report">
+                        <summary><h3>چه زمانی گزارش را «فوری» علامت بزنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>فقط برای اتفاقی که باید همین حالا دیده شود؛ مثل حادثه، خطر برای سلامت یا امنیت زائران، یا مشکلی که با تأخیر جبران‌ناپذیر می‌شود. گزارش‌های فوری در صدر فهرست مسئولین قرار می‌گیرند؛ پس برای موارد عادی از آن استفاده نکنید.</p>
+                    </details>
+                    <details class="faq-item" data-category="report">
+                        <summary><h3>منطقه و هتل را چطور انتخاب کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>این دو فیلد فقط وقتی دیده می‌شوند که مرحله سفر «اقامت در مکه» یا «اقامت در مدینه» باشد. منطقه را از فهرست انتخاب کنید. هتل کاروان شما (اگر ثبت شده باشد) خودکار نوشته می‌شود؛ اگر گزارش درباره هتل دیگری است، نامش را تغییر دهید.</p>
+                    </details>
+                    <details class="faq-item" data-category="followup">
+                        <summary><h3>گزارشم به دست چه کسی می‌رسد؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>گزارش خودکار به مسئول همان موضوع ارجاع می‌شود: ایرادهای فرآیندی به هماهنگ‌کننده همکاران افتخاری، پرواز و نقل و انتقال به ناظر نقل و انتقال، تغذیه به ناظر تغذیه، اسکان به ناظر اسکان و سایر مشکلات دوران اقامت به مسئول شهر مکه یا مدینه. هماهنگ‌کننده در صورت نیاز گزارش را به مسئول دیگری ارجاع می‌دهد.</p>
+                    </details>
+                    <details class="faq-item" data-category="followup">
+                        <summary><h3>از کجا بفهمم گزارشم بررسی شده است؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>در «گزارش‌های من» هر گزارش یک نوار پیشرفت دارد: ثبت شد، در حال بررسی، پاسخ داده شد؛ همراه با تاریخ هر مرحله. پاسخ مسئول زیر همان گزارش نمایش داده می‌شود و تا وقتی آن را نخوانده‌اید، زنگ بالای صفحه و برچسب «تازه» آن را نشان می‌دهند.</p>
+                    </details>
+                    <details class="faq-item" data-category="followup">
+                        <summary><h3>می‌توانم گزارش ثبت‌شده را ویرایش یا حذف کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>خیر؛ گزارش پس از ثبت تغییر نمی‌کند تا روند پیگیری روشن بماند. اگر نکته‌ای جا مانده یا وضعیت تغییر کرده، گزارش تازه‌ای ثبت کنید و در شرح آن به کد گزارش قبلی اشاره کنید.</p>
+                    </details>
+                    <details class="faq-item" data-category="followup">
+                        <summary><h3>چه کسانی گزارش‌های من را می‌بینند؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>گزارش‌های شما را فقط خودتان، مسئولی که گزارش به او ارجاع شده و مدیران سامانه می‌بینند. همکاران افتخاری دیگر به گزارش‌های شما دسترسی ندارند.</p>
+                    </details>
+                    <details class="faq-item" data-category="account">
+                        <summary><h3>چطور در سامانه ثبت‌نام کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>ثبت‌نام فقط با کد دعوت است. هماهنگ‌کننده برای هر همکار منتخب یک پیام دعوت با لینک و کد می‌فرستد. با باز کردن لینک، کد خودکار وارد می‌شود؛ نام، نام کاربری و رمز عبور را وارد کنید تا حسابتان ساخته و به کاروانتان وصل شود. هر کد فقط یک بار استفاده می‌شود.</p>
+                    </details>
+                    <details class="faq-item" data-category="account">
+                        <summary><h3>اطلاعات کاروانم را کجا ببینم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>کارت «کاروان من» در صفحه خانه، نام کاروان، استان، مدیر کاروان و شماره تماس او و هتل‌های مکه و مدینه را نشان می‌دهد. اگر هتل‌ها یا مشخصات مدیر هنوز ثبت نشده یا تغییر کرده، از همان کارت آن را ویرایش کنید.</p>
+                    </details>
+                    <details class="faq-item" data-category="account">
+                        <summary><h3>حسابم به کاروانی وصل نیست؛ چه کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>تا حساب به کاروان وصل نباشد، امکان ثبت گزارش ندارید. با هماهنگ‌کننده همکاران افتخاری تماس بگیرید تا حسابتان را به کاروان درست وصل کند.</p>
+                    </details>
+                    <details class="faq-item" data-category="account">
+                        <summary><h3>رمز عبورم را فراموش کرده‌ام.</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <p>بازیابی خودکار رمز در سامانه وجود ندارد. با هماهنگ‌کننده همکاران افتخاری تماس بگیرید. شماره همراه و ایمیل خود را هم در بخش «پروفایل و تنظیمات» به‌روز نگه دارید تا راحت‌تر با شما تماس بگیرند.</p>
                     </details>
                 </div>
             </section>
@@ -785,5 +921,6 @@
     <script src="scripts/xlsx.js"></script>
     <script src="scripts/import.js"></script>
     <script src="scripts/admin.js"></script>
+    <script src="scripts/system.js"></script>
 </body>
 </html>

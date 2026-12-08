@@ -59,7 +59,12 @@ const api = {
     createCaravan: (data) => api.request('POST', '/caravans', data),
     updateCaravan: (id, data) => api.request('PUT', '/caravans/' + encodeURIComponent(id), data),
     setUserCaravan: (id, data) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/caravan', data),
-    importStaff: (rows) => api.request('POST', '/import', { rows })
+    importStaff: (rows) => api.request('POST', '/import', { rows }),
+    listUsers: () => api.request('GET', '/users'),
+    createUser: (data) => api.request('POST', '/users', data),
+    listRegions: () => api.request('GET', '/regions'),
+    createRegion: (data) => api.request('POST', '/regions', data),
+    deleteRegion: (id) => api.request('DELETE', '/regions/' + encodeURIComponent(id))
 };
 
 if (typeof window !== 'undefined') {

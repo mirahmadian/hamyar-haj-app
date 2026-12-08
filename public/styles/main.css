@@ -1740,6 +1740,61 @@ label small { font-weight: 400; color: var(--text-3); }
 
 .row-error td { background: #FFF8F8; }
 
+/* ---------- System admin: accounts and regions ---------- */
+
+.users-summary { display: flex; flex-wrap: wrap; gap: 0.375rem; margin-bottom: 0.875rem; }
+.users-summary:empty { display: none; }
+
+.role-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.6;
+    max-width: 100%;
+}
+.role-badge.role-admin { background: var(--jade-900); border-color: var(--jade-900); color: #fff; }
+.role-badge.role-coordinator { background: var(--mint-50); border-color: var(--mint-200); color: var(--jade-900); }
+.role-badge.role-honorary { background: var(--answered-bg); border-color: transparent; color: var(--answered-fg); }
+
+.regions-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+.region-card .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.region-form { display: flex; gap: 0.5rem; margin-bottom: 0.875rem; }
+.region-form input {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0 0.875rem;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    font: inherit;
+}
+.region-form input:focus { outline: 2px solid var(--teal-600); outline-offset: 1px; border-color: transparent; }
+.region-form .btn { flex-shrink: 0; }
+.region-list { list-style: none; display: flex; flex-direction: column; gap: 0.375rem; }
+.region-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.125rem 0.75rem 0.125rem 0.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface-2);
+}
+.region-item > .icon { color: var(--teal-600); flex-shrink: 0; }
+.region-item span { flex: 1; font-weight: 600; color: var(--navy); }
+.region-item .icon-btn .icon { width: 18px; height: 18px; }
+.region-item .icon-btn.is-confirming { background: var(--danger-bg); color: var(--danger-fg); }
+.region-empty { padding: 1rem; color: var(--text-3); font-size: 0.9rem; line-height: 1.9; text-align: center; border: 1px dashed var(--line-strong); border-radius: var(--radius-md); }
+
+.guide-card { max-width: 860px; margin-bottom: 1rem; }
+
 /* ---------- Team & invites ---------- */
 
 .team-forms {
@@ -2272,6 +2327,8 @@ label small { font-weight: 400; color: var(--text-3); }
 .toast .icon { margin-top: 0.1rem; color: #8FE0C5; }
 .toast-error { background: #7E2424; }
 .toast-error .icon { color: #FFC9C0; }
+.toast-info { background: var(--navy); }
+.toast-info .icon { color: #BFD8EA; }
 .toast.is-leaving { animation: toastOut 220ms var(--ease) forwards; }
 
 @keyframes toastIn { from { opacity: 0; transform: translateY(-10px) scale(0.98); } to { opacity: 1; transform: none; } }
@@ -2339,6 +2396,10 @@ label small { font-weight: 400; color: var(--text-3); }
 /* =====================================================================
    Desktop: fixed sidebar, no tab bar
    ===================================================================== */
+
+@media (min-width: 768px) {
+    .regions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
 
 @media (min-width: 1024px) {
     .sidebar {

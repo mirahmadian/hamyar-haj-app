@@ -229,6 +229,7 @@ const auth = {
         }
 
         honoree.showCaravan();
+        if (this.currentUser.type === 'honorary') honoree.loadRegions();
 
         // Load dashboard data for this role and start on home
         dashboard.load();
@@ -236,7 +237,7 @@ const auth = {
     },
 
     roleLabel(user) {
-        return DEPARTMENT_LABELS[user.type] || (user.type === 'admin' ? 'مدیر سامانه' : 'همکار افتخاری');
+        return ROLE_NAMES[user.type] || 'همکار افتخاری';
     },
 
     // Name, role, avatar and greeting wherever they appear
@@ -284,7 +285,7 @@ const auth = {
         const toast = document.createElement('div');
         toast.className = `toast toast-${type}`;
         toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
-        toast.innerHTML = icon(type === 'error' ? 'circle-alert' : 'circle-check');
+        toast.innerHTML = icon(type === 'error' ? 'circle-alert' : type === 'info' ? 'info' : 'circle-check');
         const text = document.createElement('span');
         text.textContent = message;
         toast.appendChild(text);

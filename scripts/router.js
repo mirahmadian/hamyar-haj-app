@@ -42,6 +42,8 @@ const router = {
             if (view === 'team' && window.team) team.load();
             if (view === 'admin' && window.adminDashboard) adminDashboard.load();
             if (view === 'import' && window.importer) importer.load();
+            if (view === 'users' && window.systemAdmin) systemAdmin.loadUsers();
+            if (view === 'regions' && window.systemAdmin) systemAdmin.loadRegions();
 
             // Update nav links
             navLinks.forEach(link => {

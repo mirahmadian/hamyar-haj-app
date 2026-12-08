@@ -34,6 +34,9 @@ const DEPARTMENT_LABELS = {
     regional: 'بازرس منطقه'
 };
 
+// Every role, as the system admin picks it for a new account
+const ROLE_NAMES = Object.assign({ admin: 'مدیر سامانه' }, DEPARTMENT_LABELS, { honorary: 'همکار افتخاری' });
+
 // Roles that see and manage all reports, caravans and invites
 const MANAGER_ROLES = ['admin', 'coordinator'];
 
@@ -102,10 +105,11 @@ const GENDER_LABELS = {
 // Honorary staff per caravan: two women and two men
 const MEMBERS_PER_GENDER = 2;
 
+// Kashan is listed like a province: it has its own Hajj and pilgrimage administration
 const PROVINCES = [
     'آذربایجان شرقی', 'آذربایجان غربی', 'اردبیل', 'اصفهان', 'البرز', 'ایلام', 'بوشهر', 'تهران',
     'چهارمحال و بختیاری', 'خراسان جنوبی', 'خراسان رضوی', 'خراسان شمالی', 'خوزستان', 'زنجان', 'سمنان',
-    'سیستان و بلوچستان', 'فارس', 'قزوین', 'قم', 'کردستان', 'کرمان', 'کرمانشاه', 'کهگیلویه و بویراحمد',
+    'سیستان و بلوچستان', 'فارس', 'قزوین', 'قم', 'کاشان', 'کردستان', 'کرمان', 'کرمانشاه', 'کهگیلویه و بویراحمد',
     'گلستان', 'گیلان', 'لرستان', 'مازندران', 'مرکزی', 'هرمزگان', 'همدان', 'یزد'
 ];
 

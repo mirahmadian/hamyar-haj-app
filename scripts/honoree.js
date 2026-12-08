@@ -12,6 +12,33 @@ const honoree = {
         this.updateHotel();
     },
 
+    // Regions of Makkah and Madinah defined by the system admin
+    regions: [],
+
+    async loadRegions() {
+        try {
+            const { regions } = await api.listRegions();
+            this.regions = regions;
+        } catch (e) {
+            this.regions = [];
+        }
+        this.updateRegion();
+    },
+
+    // Region list follows the stage: shown only in a city that has regions
+    updateRegion() {
+        const group = document.getElementById('region-group');
+        const select = document.getElementById('region');
+        if (!group || !select) return;
+        const stage = document.getElementById('stage').value;
+        const names = CITY_LABELS[stage] ? this.regions.filter(r => r.city === stage).map(r => r.name) : [];
+        const keep = select.value;
+        fillSelect(select, names, { value: '', label: 'انتخاب کنید' });
+        select.value = names.includes(keep) ? keep : '';
+        group.classList.toggle('hidden', names.length === 0);
+        if (names.length) document.getElementById('region-label').firstChild.textContent = `منطقه در ${CITY_LABELS[stage]} `;
+    },
+
     setupEventListeners() {
         const reportForm = document.getElementById('report-form');
         if (reportForm) {
@@ -21,7 +48,7 @@ const honoree = {
             });
             reportForm.addEventListener('change', (e) => {
                 if (e.target.name === 'category') this.updateTypes(e.target.value);
-                if (e.target.id === 'stage') this.updateHotel();
+                if (e.target.id === 'stage') { this.updateHotel(); this.updateRegion(); }
             });
             reportForm.addEventListener('input', (e) => {
                 // Once the user types a hotel, stop replacing it with the caravan's
@@ -32,6 +59,7 @@ const honoree = {
                     this.updateTypes('');
                     document.getElementById('report-hotel').dataset.auto = '';
                     this.updateHotel();
+                    this.updateRegion();
                     this.goStep(1);
                 }, 0);
             });
@@ -64,12 +92,15 @@ const honoree = {
             });
         }
 
-        // Category buttons for FAQ
+        // FAQ category buttons filter the questions
         const categoryBtns = document.querySelectorAll('.faq-category-btn');
         categoryBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                categoryBtns.forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
+                categoryBtns.forEach(b => b.classList.toggle('active', b === btn));
+                const cat = btn.dataset.category;
+                document.querySelectorAll('#faq-container .faq-item').forEach(item => {
+                    item.classList.toggle('hidden', cat !== 'all' && item.dataset.category !== cat);
+                });
             });
         });
     },
@@ -321,7 +352,9 @@ const honoree = {
             description: document.getElementById('description').value.trim()
         };
 
-        if (!data.category || !data.stage || !data.type || !data.region || !data.description) {
+        const needsRegion = !document.getElementById('region-group').classList.contains('hidden');
+        if (!needsRegion) data.region = '';
+        if (!data.category || !data.stage || !data.type || (needsRegion && !data.region) || !data.description) {
             // Show the first step that still has an empty field
             for (let n = 1; n <= 3; n++) {
                 if (!this.validateStep(n)) { this.goStep(n); this.validateStep(n, true); break; }
