@@ -6,7 +6,12 @@ const dashboard = {
     listsBound: false,
 
     // Fetch reports from the server, then render; resolves when done
-    async load() {
+    load() {
+        this.ready = this.fetchAndRender();
+        return this.ready;
+    },
+
+    async fetchAndRender() {
         this.applyRole();
         this.bindEvents();
         try {
@@ -23,6 +28,7 @@ const dashboard = {
         this.renderActivityList();
         this.renderDepartmentSummary();
         this.filterReports();
+        if (window.adminDashboard && this.isManager()) adminDashboard.render();
     },
 
     getReport(id) {
@@ -75,6 +81,11 @@ const dashboard = {
             this.setText('reports-title', text.reportsTitle);
             this.setText('reports-subtitle', text.reportsSubtitle);
         }
+    },
+
+    // Managers start on the management dashboard, everyone else on home
+    homeView() {
+        return this.isManager() ? 'admin' : 'home';
     },
 
     canView(view) {

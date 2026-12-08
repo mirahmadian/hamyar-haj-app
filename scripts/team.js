@@ -194,12 +194,12 @@ const team = {
         return `${location.origin}${location.pathname}?invite=${encodeURIComponent(code)}`;
     },
 
-    inviteMessage(code) {
-        const invite = this.invites.find(i => i.code === code) || {};
+    inviteMessage(code, known) {
+        const invite = known || this.invites.find(i => i.code === code) || {};
         const greeting = invite.name ? `${invite.name} گرامی، سلام.` : 'سلام.';
         return `${greeting}
-شما به عنوان همکار افتخاری بازرسی بعثه در کاروان «${invite.caravan || ''}» انتخاب شده‌اید.
-لطفاً از طریق لینک زیر در سامانه همیار حج ثبت‌نام کنید و هر ملاحظه یا مشکلی را از زمان ثبت‌نام در کاروان تا پایان سفر از همان‌جا گزارش دهید.
+شما به عنوان همکار افتخاری مدیریت بازرسی بعثه مقام معظم رهبری در کاروان «${invite.caravan || ''}» انتخاب شده‌اید.
+لطفاً از طریق لینک زیر در «${APP_NAME}» ثبت‌نام کنید و هر ملاحظه یا مشکلی را از زمان ثبت‌نام در کاروان تا پایان سفر از همان‌جا گزارش دهید.
 
 لینک ثبت‌نام: ${this.inviteLink(code)}
 کد دعوت: ${code}`;

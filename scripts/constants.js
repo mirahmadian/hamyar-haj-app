@@ -1,5 +1,8 @@
 // Shared labels and lists (keep in sync with worker/src/index.js)
 
+const APP_NAME = 'سامانه همکاران افتخاری حج';
+const APP_ORG = 'مدیریت بازرسی بعثه مقام معظم رهبری';
+
 const STATUS_LABELS = {
     pending: 'در انتظار بررسی',
     in_review: 'در حال بررسی',

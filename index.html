@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>سامانه بازرسی بعثه</title>
-    <meta name="claude:search" content="سامانه وب فارسی برای ثبت و پیگیری گزارش‌های همکاران افتخاری حج و پاسخ‌گویی مسئولین بخش‌ها. کاربر وارد می‌شود، گزارش ثبت می‌کند، وضعیت گزارش‌ها را در داشبورد می‌بیند و مدیر گزارش‌ها را ارجاع می‌دهد. داشبورد راست‌به‌چپ با کارت‌های آمار، جدول گزارش‌ها و پنجره جزئیات.">
+    <title>سامانه همکاران افتخاری حج</title>
+    <meta name="claude:search" content="سامانه همکاران افتخاری حج، مدیریت بازرسی بعثه مقام معظم رهبری: سامانه وب فارسی برای ثبت و پیگیری گزارش‌های همکاران افتخاری حج و پاسخ‌گویی مسئولین بخش‌ها. کاربر وارد می‌شود، گزارش ثبت می‌کند، وضعیت گزارش‌ها را در داشبورد می‌بیند و مدیر گزارش‌ها را ارجاع می‌دهد. داشبورد راست‌به‌چپ با کارت‌های آمار، جدول گزارش‌ها و پنجره جزئیات.">
     <script>try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){var _m={};Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return k in _m?_m[k]:null},setItem:function(k,v){_m[k]=String(v)},removeItem:function(k){delete _m[k]},clear:function(){_m={}}}})}</script>
+    <link rel="icon" type="image/png" href="public/images/favicon.png">
+    <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
+    <meta name="theme-color" content="#14502e">
     <link rel="stylesheet" href="public/styles/main.css">
     <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
@@ -14,9 +17,10 @@
     <div id="login-page" class="page">
         <div class="login-container">
             <div class="login-header">
-                <div class="login-icon">🏛️</div>
-                <h1>سامانه بازرسی بعثه</h1>
-                <p>مدیریت همکاران افتخاری</p>
+                <img class="login-logo" src="public/images/logo.png" alt="نشان بعثه مقام معظم رهبری" width="112" height="112">
+                <h1>سامانه همکاران افتخاری حج</h1>
+                <p>مدیریت بازرسی بعثه مقام معظم رهبری</p>
+                <p id="login-badge" class="login-badge hidden">🔐 <span id="login-title">ورود به پنل مدیریت</span></p>
             </div>
 
             <form id="login-form" class="login-form">
@@ -78,7 +82,13 @@
                 <button class="hamburger" id="hamburger" type="button" aria-label="منو">
                     <span id="hamburger-icon">☰</span>
                 </button>
-                <h1>سامانه بازرسی بعثه</h1>
+                <div class="brand">
+                    <img class="brand-logo" src="public/images/logo.png" alt="" width="44" height="44">
+                    <div class="brand-text">
+                        <h1>سامانه همکاران افتخاری حج</h1>
+                        <p>مدیریت بازرسی بعثه مقام معظم رهبری</p>
+                    </div>
+                </div>
             </div>
             <div class="header-right">
                 <span class="user-info" id="user-info">کاربر: -</span>
@@ -89,10 +99,12 @@
         <nav class="sidebar">
             <div class="nav-section">
                 <h3>پنل اصلی</h3>
-                <a href="#" class="nav-link active" data-view="home">🏠 داشبورد</a>
+                <a href="#" class="nav-link hidden" data-view="admin" data-roles="manager">📊 داشبورد مدیریتی</a>
+                <a href="#" class="nav-link active" data-view="home" data-roles="honorary officer">🏠 داشبورد</a>
                 <a href="#" class="nav-link" data-view="honorary" data-roles="honorary">📋 ثبت گزارش</a>
                 <a href="#" class="nav-link" data-view="reports" id="nav-reports">📰 گزارش‌ها</a>
                 <a href="#" class="nav-link hidden" data-view="team" data-roles="manager">👥 کاروان‌ها و همکاران</a>
+                <a href="#" class="nav-link hidden" data-view="import" data-roles="manager">📥 ورود همکاران از اکسل</a>
             </div>
 
             <div class="nav-section">
@@ -107,11 +119,72 @@
         </nav>
 
         <main class="main-content">
+            <!-- Management dashboard (admin & coordinator) -->
+            <section id="view-admin" class="view hidden">
+                <div class="admin-hero">
+                    <div>
+                        <h2>📊 داشبورد مدیریتی</h2>
+                        <p>نمای کلی گزارش‌ها، مسئولین و پوشش کاروان‌ها · <span id="admin-today"></span></p>
+                    </div>
+                    <div class="admin-hero-actions">
+                        <button type="button" class="btn btn-light" data-go="import">📥 ورود از اکسل</button>
+                        <button type="button" class="btn btn-light" data-go="team">➕ کاروان و دعوت</button>
+                        <button type="button" class="btn btn-light" id="admin-refresh">🔄 به‌روزرسانی</button>
+                    </div>
+                </div>
+
+                <div class="kpi-grid" id="admin-kpis"></div>
+
+                <div class="admin-grid">
+                    <div class="panel-card span-2">
+                        <h3>روند ثبت گزارش در ۱۴ روز اخیر</h3>
+                        <div id="admin-trend"></div>
+                    </div>
+                    <div class="panel-card">
+                        <h3>🚨 فوری‌های بی‌پاسخ</h3>
+                        <div id="admin-urgent" class="urgent-list"></div>
+                    </div>
+
+                    <div class="panel-card span-2">
+                        <h3>عملکرد مسئولین</h3>
+                        <div class="table-wrapper">
+                            <table class="summary-table">
+                                <thead>
+                                    <tr><th>مسئول</th><th>باز</th><th>فوری باز</th><th>پاسخ‌داده</th><th>میانگین زمان پاسخ</th><th>مجموع</th></tr>
+                                </thead>
+                                <tbody id="admin-departments"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="panel-card">
+                        <h3>پوشش کاروان‌ها</h3>
+                        <div id="admin-coverage"></div>
+                    </div>
+
+                    <div class="panel-card">
+                        <h3>دسته گزارش‌ها</h3>
+                        <div id="admin-by-category" class="bar-chart"></div>
+                    </div>
+                    <div class="panel-card">
+                        <h3>مرحله سفر</h3>
+                        <div id="admin-by-stage" class="bar-chart"></div>
+                    </div>
+                    <div class="panel-card">
+                        <h3>موضوع‌های پرتکرار</h3>
+                        <div id="admin-by-type" class="bar-chart"></div>
+                    </div>
+                    <div class="panel-card span-3">
+                        <h3>استان‌ها با بیشترین گزارش</h3>
+                        <div id="admin-by-province" class="bar-chart"></div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Home/Dashboard View -->
             <section id="view-home" class="view active">
                 <div class="welcome-section">
-                    <h2>به سامانه بازرسی بعثه خوش آمدید</h2>
-                    <p>بهترین روش برای ارتباط با مسئولین مربوطه</p>
+                    <h2>به سامانه همکاران افتخاری حج خوش آمدید</h2>
+                    <p>مدیریت بازرسی بعثه مقام معظم رهبری؛ گزارش شما مستقیم به مسئول مربوط می‌رسد</p>
                 </div>
 
                 <div class="stats-grid">
@@ -369,6 +442,64 @@
                 </div>
             </section>
 
+            <!-- Excel import of honorary staff (admin & coordinator) -->
+            <section id="view-import" class="view hidden">
+                <div class="view-header">
+                    <h2>📥 ورود همکاران افتخاری از فایل اکسل</h2>
+                    <p>فهرست همکاران منتخب را یک‌جا وارد کنید. برای هر نفر یک کد دعوت ساخته می‌شود و کاروان‌هایی که در سامانه نیستند خودکار اضافه می‌شوند.</p>
+                </div>
+
+                <div id="import-upload" class="panel-card import-card">
+                    <ol class="import-steps">
+                        <li><strong>فایل نمونه را بگیرید</strong> و نام، شماره همراه، جنسیت (خانم/آقا)، استان و کاروان هر نفر را در آن وارد کنید.</li>
+                        <li><strong>فایل را اینجا بگذارید</strong>؛ پیش از ثبت، ردیف‌ها و ایرادهایشان را می‌بینید.</li>
+                        <li><strong>ثبت کنید</strong> و فایل کدهای دعوت را بگیرید تا پیام دعوت را برای هر نفر بفرستید.</li>
+                    </ol>
+                    <button type="button" class="btn btn-outline" id="import-template">⬇️ دریافت فایل نمونه اکسل</button>
+                    <label id="import-drop" class="file-drop" for="import-file">
+                        <input type="file" id="import-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
+                        <span class="file-drop-icon">📄</span>
+                        <strong>فایل اکسل را اینجا رها کنید یا برای انتخاب بزنید</strong>
+                        <small>قالب ‎.xlsx‎ یا ‎.csv‎ · ستون‌ها از روی سطر عنوان شناخته می‌شوند</small>
+                    </label>
+                    <p class="field-hint">از هر کاروان حداکثر ۲ خانم و ۲ آقا پذیرفته می‌شود. شماره همراه تکراری (کسی که قبلاً ثبت‌نام یا دعوت شده) دوباره ثبت نمی‌شود.</p>
+                </div>
+
+                <div id="import-preview" class="recent-activity hidden">
+                    <h3>پیش‌نمایش: <span id="import-file-name" dir="auto"></span></h3>
+                    <p id="import-summary" class="import-summary"></p>
+                    <div class="table-wrapper import-table">
+                        <table class="summary-table team-table">
+                            <thead>
+                                <tr><th>ردیف</th><th>نام</th><th>شماره همراه</th><th>جنسیت</th><th>استان</th><th>کاروان</th><th>وضعیت</th></tr>
+                            </thead>
+                            <tbody id="import-preview-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="import-actions">
+                        <button type="button" class="btn btn-primary" id="import-submit">ثبت</button>
+                        <button type="button" class="btn btn-outline" id="import-cancel">انصراف و انتخاب فایل دیگر</button>
+                    </div>
+                </div>
+
+                <div id="import-result" class="recent-activity hidden">
+                    <h3>نتیجه ورود اطلاعات</h3>
+                    <p id="import-result-summary" class="import-summary"></p>
+                    <div class="import-actions">
+                        <button type="button" class="btn btn-primary" id="import-download">⬇️ دریافت فایل اکسل کدها و پیام‌های دعوت</button>
+                        <button type="button" class="btn btn-outline" id="import-again">ورود فایل دیگر</button>
+                    </div>
+                    <div class="table-wrapper import-table">
+                        <table class="summary-table team-table">
+                            <thead>
+                                <tr><th>ردیف</th><th>نام</th><th>شماره همراه</th><th>کاروان</th><th>کد دعوت / ایراد</th><th></th></tr>
+                            </thead>
+                            <tbody id="import-result-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- Education/FAQ View -->
             <section id="view-education" class="view hidden">
                 <div class="view-header">
@@ -457,5 +588,8 @@
     <script src="scripts/honoree.js"></script>
     <script src="scripts/report-detail.js"></script>
     <script src="scripts/team.js"></script>
+    <script src="scripts/xlsx.js"></script>
+    <script src="scripts/import.js"></script>
+    <script src="scripts/admin.js"></script>
 </body>
 </html>

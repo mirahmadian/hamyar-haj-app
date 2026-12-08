@@ -2,18 +2,37 @@
 const auth = {
     currentUser: null,
 
+    adminPanel: false,
+
     async init() {
         this.setupEventListeners();
+        this.applyAdminPanelFromUrl();
         this.applyInviteFromUrl();
 
         if (!api.getToken()) return;
         try {
             const { user } = await api.me();
+            if (!this.allowedHere(user)) return;
             this.currentUser = user;
             this.showDashboard();
         } catch (e) {
             api.setToken(null);
         }
+    },
+
+    // The address .../admin/ (or ?panel=admin) opens the management panel login
+    applyAdminPanelFromUrl() {
+        this.adminPanel = new URLSearchParams(location.search).get('panel') === 'admin';
+        document.body.classList.toggle('admin-mode', this.adminPanel);
+        if (!this.adminPanel) return;
+        document.getElementById('login-title').textContent = 'ورود به پنل مدیریت';
+        document.getElementById('login-badge').classList.remove('hidden');
+        document.title = 'پنل مدیریت | ' + APP_NAME;
+    },
+
+    // In the management panel only the admin and the coordinator may sign in
+    allowedHere(user) {
+        return !this.adminPanel || MANAGER_ROLES.includes(user.type);
     },
 
     setupEventListeners() {
@@ -101,6 +120,12 @@ const auth = {
         this.setBusy(form, true);
         try {
             const { token, user } = await api.login(username, password);
+            if (!this.allowedHere(user)) {
+                api.setToken(token);
+                try { await api.logout(); } catch (err) { /* ignore */ }
+                api.setToken(null);
+                throw new Error('پنل مدیریت فقط برای مدیر سامانه و هماهنگ‌کننده است. همکاران افتخاری و مسئولین از صفحه اصلی سامانه وارد شوند.');
+            }
             this.startSession(token, user);
             form.reset();
             this.showToast('ورود موفقیت‌آمیز! با موفقیت وارد سامانه شدید.');
@@ -173,7 +198,9 @@ const auth = {
         // Update user info
         const userInfo = document.getElementById('user-info');
         if (userInfo) {
-            userInfo.textContent = `کاربر: ${this.currentUser.name}`;
+            const role = DEPARTMENT_LABELS[this.currentUser.type]
+                || (this.currentUser.type === 'admin' ? 'مدیر سامانه' : 'همکار افتخاری');
+            userInfo.textContent = `${this.currentUser.name} · ${role}`;
         }
 
         // Update profile form
@@ -197,7 +224,7 @@ const auth = {
 
         // Load dashboard data for this role and start on home
         dashboard.load();
-        router.navigateTo('home');
+        router.navigateTo(dashboard.homeView());
     },
 
     showLogin() {

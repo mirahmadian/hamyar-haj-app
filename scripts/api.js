@@ -57,7 +57,8 @@ const api = {
     revokeInvite: (code) => api.request('DELETE', '/invites/' + encodeURIComponent(code)),
     listCaravans: () => api.request('GET', '/caravans'),
     createCaravan: (data) => api.request('POST', '/caravans', data),
-    setUserCaravan: (id, data) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/caravan', data)
+    setUserCaravan: (id, data) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/caravan', data),
+    importStaff: (rows) => api.request('POST', '/import', { rows })
 };
 
 if (typeof window !== 'undefined') {

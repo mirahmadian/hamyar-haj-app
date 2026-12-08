@@ -25,7 +25,7 @@ const router = {
     navigateTo(view) {
         // Views hidden for the current role fall back to home
         if (window.dashboard && !dashboard.canView(view)) {
-            view = 'home';
+            view = dashboard.homeView();
         }
 
         const views = document.querySelectorAll('.view');
@@ -40,6 +40,8 @@ const router = {
             targetView.classList.remove('hidden');
             this.currentPage = view;
             if (view === 'team' && window.team) team.load();
+            if (view === 'admin' && window.adminDashboard) adminDashboard.load();
+            if (view === 'import' && window.importer) importer.load();
 
             // Update nav links
             navLinks.forEach(link => {
