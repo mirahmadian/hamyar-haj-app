@@ -1680,3 +1680,196 @@ body {
         font-size: 0.6rem;
     }
 }
+
+/* ---------- Report progress, new replies and "my caravan" ---------- */
+
+.progress-steps {
+    display: flex;
+    list-style: none;
+    margin: var(--spacing-sm) 0;
+    padding: 0;
+    counter-reset: none;
+}
+
+.progress-steps li {
+    flex: 1;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-align: center;
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+/* Connector line toward the previous step (RTL: previous is on the right) */
+.progress-steps li + li::before {
+    content: '';
+    position: absolute;
+    top: 14px;
+    right: -50%;
+    width: 100%;
+    height: 3px;
+    background: var(--border-color);
+    z-index: 0;
+}
+
+.progress-steps li.is-done + li::before {
+    background: var(--primary-light);
+}
+
+.step-dot {
+    position: relative;
+    z-index: 1;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 3px solid var(--border-color);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+.progress-steps li.is-done .step-dot {
+    background: var(--primary-light);
+    border-color: var(--primary-light);
+    color: #fff;
+}
+
+.progress-steps li.is-current .step-dot {
+    border-color: var(--primary-color);
+    color: var(--primary-color);
+    box-shadow: 0 0 0 4px rgba(30, 107, 63, 0.15);
+}
+
+/* Answered is the last step: shown as completed */
+.progress-steps li.is-current:last-child .step-dot {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.progress-steps li.is-done,
+.progress-steps li.is-current {
+    color: var(--text-primary);
+}
+
+.progress-steps li.is-current .step-label {
+    font-weight: 700;
+}
+
+.progress-steps small {
+    color: var(--text-light);
+    font-size: 0.72rem;
+}
+
+.progress-steps.is-compact {
+    margin: var(--spacing-xs) 0;
+}
+
+.progress-steps.is-compact li {
+    font-size: 0.75rem;
+}
+
+.progress-steps.is-compact li + li::before {
+    top: 10px;
+}
+
+.progress-steps.is-compact .step-dot {
+    width: 22px;
+    height: 22px;
+    border-width: 2px;
+    font-size: 0.7rem;
+}
+
+.update-badge {
+    display: inline-block;
+    margin-inline-end: var(--spacing-xs);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: #fffbea;
+    color: #8a6d00;
+    border: 1px solid var(--accent-gold);
+    font-size: 0.75rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.report-card.has-update {
+    border-color: var(--accent-gold);
+    box-shadow: 0 0 0 2px rgba(227, 181, 5, 0.25);
+}
+
+.updates-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    margin-bottom: var(--spacing-md);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-lg);
+    background: #fffbea;
+    border: 1px solid var(--accent-gold);
+    font-weight: 600;
+}
+
+.my-caravan {
+    margin-bottom: var(--spacing-lg);
+}
+
+.my-caravan h3 {
+    margin-bottom: var(--spacing-sm);
+}
+
+.my-caravan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+}
+
+.my-caravan .detail-grid {
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.my-caravan dd a {
+    color: var(--primary-color);
+    margin-inline-start: 4px;
+}
+
+.muted {
+    color: var(--text-light);
+}
+
+.caravan-detail {
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.7;
+}
+
+.caravan-edit {
+    min-width: 220px;
+}
+
+.caravan-edit input {
+    display: block;
+    width: 100%;
+    margin-bottom: 6px;
+    padding: 6px 8px;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 768px) {
+    .updates-banner {
+        flex-direction: column;
+        align-items: stretch;
+        text-align: center;
+    }
+}

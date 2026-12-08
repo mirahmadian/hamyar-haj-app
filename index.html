@@ -173,7 +173,11 @@
                         <h3>موضوع‌های پرتکرار</h3>
                         <div id="admin-by-type" class="bar-chart"></div>
                     </div>
-                    <div class="panel-card span-3">
+                    <div class="panel-card span-2">
+                        <h3>🏨 هتل‌ها با بیشترین گزارش</h3>
+                        <div id="admin-by-hotel" class="bar-chart"></div>
+                    </div>
+                    <div class="panel-card">
                         <h3>استان‌ها با بیشترین گزارش</h3>
                         <div id="admin-by-province" class="bar-chart"></div>
                     </div>
@@ -186,6 +190,10 @@
                     <h2>به سامانه همکاران افتخاری حج خوش آمدید</h2>
                     <p>مدیریت بازرسی بعثه مقام معظم رهبری؛ گزارش شما مستقیم به مسئول مربوط می‌رسد</p>
                 </div>
+
+                <div id="honorary-updates" class="updates-banner hidden" role="status"></div>
+
+                <div id="my-caravan" class="panel-card my-caravan hidden" data-roles="honorary"></div>
 
                 <div class="stats-grid">
                     <div class="stat-card">
@@ -294,6 +302,13 @@
                                 <option value="چند ایران">چند ایران</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div id="hotel-group" class="form-group hidden">
+                        <label for="report-hotel" id="report-hotel-label">هتل محل اقامت</label>
+                        <input type="text" id="report-hotel" name="report-hotel" maxlength="100" list="report-hotel-list" placeholder="نام هتل">
+                        <datalist id="report-hotel-list"></datalist>
+                        <p id="report-hotel-hint" class="field-hint"></p>
                     </div>
 
                     <label class="urgent-option">
@@ -409,7 +424,7 @@
                     <div class="table-wrapper">
                         <table class="summary-table team-table">
                             <thead>
-                                <tr><th>استان</th><th>کاروان</th><th>همکاران خانم</th><th>همکاران آقا</th></tr>
+                                <tr><th>استان</th><th>کاروان</th><th>مدیر کاروان و هتل‌ها</th><th>همکاران خانم</th><th>همکاران آقا</th></tr>
                             </thead>
                             <tbody id="caravan-table-body"></tbody>
                         </table>

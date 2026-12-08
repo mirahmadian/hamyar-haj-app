@@ -53,6 +53,7 @@ const adminDashboard = {
         this.renderBars('admin-by-stage', this.countBy(reports, r => r.stage), STAGE_LABELS, { keepOrder: true });
         this.renderBars('admin-by-type', this.countBy(reports, r => r.type), TYPE_LABELS, { limit: 8 });
         this.renderBars('admin-by-province', this.countBy(reports, r => r.province), null, { limit: 8 });
+        this.renderBars('admin-by-hotel', this.countBy(reports, r => dashboard.hotelLabel(r)), null, { limit: 10, html: true });
         this.renderDepartments(reports);
         this.renderUrgent(reports);
         this.renderCoverage(team);
@@ -172,7 +173,7 @@ const adminDashboard = {
         const max = Math.max(...entries.map(([, n]) => n));
         el.innerHTML = entries.map(([key, n]) => `
             <div class="bar-row">
-                <span class="bar-label">${dashboard.escapeHtml(labels ? labels[key] || key : key)}</span>
+                <span class="bar-label">${options.html ? key : dashboard.escapeHtml(labels ? labels[key] || key : key)}</span>
                 <span class="bar-track"><span class="bar-fill" style="width:${(n / max) * 100}%"></span></span>
                 <span class="bar-value">${n.toLocaleString('fa-IR')}</span>
             </div>`).join('');

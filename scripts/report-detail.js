@@ -49,6 +49,7 @@ const reportDetail = {
         document.getElementById('report-modal-body').innerHTML = this.render(report, perms);
         document.getElementById('report-modal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+        dashboard.markSeen(report);
     },
 
     close() {
@@ -69,12 +70,15 @@ const reportDetail = {
                 ${dashboard.statusBadge(report.status)}
             </div>
 
+            ${dashboard.progressSteps(report, true)}
+
             <dl class="detail-grid">
                 <div><dt>استان</dt><dd>${esc(report.province)}</dd></div>
                 <div><dt>کاروان</dt><dd>${esc(report.caravan)}</dd></div>
                 <div><dt>منطقه</dt><dd>${esc(report.region)}</dd></div>
                 ${report.category ? `<div><dt>دسته</dt><dd>${dashboard.getCategoryLabel(report.category)}</dd></div>` : ''}
                 ${report.stage ? `<div><dt>مرحله سفر</dt><dd>${dashboard.getStageLabel(report.stage)}</dd></div>` : ''}
+                ${report.hotel ? `<div><dt>هتل</dt><dd>${dashboard.hotelLabel(report)}</dd></div>` : ''}
                 <div><dt>موضوع</dt><dd>${dashboard.getTypeLabel(report.type)}</dd></div>
                 <div><dt>ارجاع به</dt><dd>${dashboard.getDepartmentLabel(report.assignedTo)}</dd></div>
                 <div><dt>آخرین به‌روزرسانی</dt><dd>${dashboard.formatDate(report.updatedAt, true)}</dd></div>

@@ -9,6 +9,7 @@ const honoree = {
         fillSelect(document.getElementById('stage'), STAGE_LABELS, { value: '', label: 'انتخاب کنید' });
         this.setupEventListeners();
         this.updateTypes('');
+        this.updateHotel();
     },
 
     setupEventListeners() {
@@ -20,9 +21,31 @@ const honoree = {
             });
             reportForm.addEventListener('change', (e) => {
                 if (e.target.name === 'category') this.updateTypes(e.target.value);
+                if (e.target.id === 'stage') this.updateHotel();
+            });
+            reportForm.addEventListener('input', (e) => {
+                // Once the user types a hotel, stop replacing it with the caravan's
+                if (e.target.id === 'report-hotel') e.target.dataset.auto = '';
             });
             reportForm.addEventListener('reset', () => {
-                setTimeout(() => this.updateTypes(''), 0);
+                setTimeout(() => {
+                    this.updateTypes('');
+                    document.getElementById('report-hotel').dataset.auto = '';
+                    this.updateHotel();
+                }, 0);
+            });
+        }
+
+        const caravanCard = document.getElementById('my-caravan');
+        if (caravanCard) {
+            caravanCard.addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (btn && btn.dataset.action === 'edit-caravan') this.renderCaravanCard(true);
+                if (btn && btn.dataset.action === 'cancel-caravan') this.renderCaravanCard(false);
+            });
+            caravanCard.addEventListener('submit', (e) => {
+                e.preventDefault();
+                this.saveCaravan();
             });
         }
 
@@ -55,8 +78,128 @@ const honoree = {
         if (hint) hint.textContent = CATEGORY_HINTS[category] || '';
     },
 
+    // Hotel field: only for reports during the stay in Makkah or Madinah,
+    // filled in with the caravan's hotel in that city
+    updateHotel() {
+        const group = document.getElementById('hotel-group');
+        const input = document.getElementById('report-hotel');
+        if (!group || !input) return;
+
+        const stage = document.getElementById('stage').value;
+        const city = CITY_LABELS[stage];
+        group.classList.toggle('hidden', !city);
+        if (!city) return;
+
+        const caravan = this.currentUser && this.currentUser.caravan;
+        const caravanHotel = caravan ? (stage === 'makkah' ? caravan.hotelMakkah : caravan.hotelMadinah) : '';
+        document.getElementById('report-hotel-label').textContent = `هتل محل اقامت در ${city}`;
+        const list = document.getElementById('report-hotel-list');
+        list.innerHTML = '';
+        if (caravanHotel) {
+            const opt = document.createElement('option');
+            opt.value = caravanHotel;
+            list.appendChild(opt);
+        }
+        if (!input.value || input.dataset.auto) {
+            input.value = caravanHotel;
+            input.dataset.auto = caravanHotel ? '1' : '';
+        }
+        document.getElementById('report-hotel-hint').textContent = caravanHotel
+            ? 'هتل کاروان شما از پیش نوشته شده؛ اگر گزارش درباره هتل دیگری است آن را تغییر دهید.'
+            : `هتل کاروان در ${city} هنوز ثبت نشده؛ نامش را بنویسید و در کارت «کاروان من» در داشبورد هم ثبتش کنید.`;
+    },
+
+    // "My caravan" card on the honorary home page: caravan, its manager and hotels
+    renderCaravanCard(editing = false) {
+        const card = document.getElementById('my-caravan');
+        if (!card) return;
+        const esc = v => dashboard.escapeHtml(v);
+        const caravan = this.currentUser && this.currentUser.caravan;
+
+        if (!caravan) {
+            card.innerHTML = `<h3>🚌 کاروان من</h3>
+                <p class="caravan-info is-warning">حساب شما هنوز به کاروانی وصل نشده است؛ با هماهنگ‌کننده همکاران افتخاری تماس بگیرید.</p>`;
+            return;
+        }
+
+        if (editing) {
+            card.innerHTML = `
+                <form id="my-caravan-form">
+                    <h3>🚌 ویرایش اطلاعات کاروان ${esc(caravan.name)}</h3>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="mc-manager">نام مدیر کاروان</label>
+                            <input type="text" id="mc-manager" maxlength="80" value="${esc(caravan.managerName)}">
+                        </div>
+                        <div class="form-group">
+                            <label for="mc-manager-phone">شماره تماس مدیر کاروان</label>
+                            <input type="tel" id="mc-manager-phone" maxlength="20" dir="ltr" value="${esc(caravan.managerPhone)}">
+                        </div>
+                        <div class="form-group">
+                            <label for="mc-hotel-makkah">هتل مکه</label>
+                            <input type="text" id="mc-hotel-makkah" maxlength="100" value="${esc(caravan.hotelMakkah)}">
+                        </div>
+                        <div class="form-group">
+                            <label for="mc-hotel-madinah">هتل مدینه</label>
+                            <input type="text" id="mc-hotel-madinah" maxlength="100" value="${esc(caravan.hotelMadinah)}">
+                        </div>
+                    </div>
+                    <p class="field-hint">این اطلاعات برای همه همکاران افتخاری این کاروان و برای مسئولین بازرسی نمایش داده می‌شود.</p>
+                    <div class="modal-actions">
+                        <button type="submit" class="btn btn-primary">ذخیره</button>
+                        <button type="button" class="btn btn-outline" data-action="cancel-caravan">انصراف</button>
+                    </div>
+                </form>`;
+            document.getElementById('mc-manager').focus();
+            return;
+        }
+
+        const empty = '<span class="muted">ثبت نشده</span>';
+        const phone = caravan.managerPhone
+            ? ` <a href="tel:${esc(caravan.managerPhone)}" dir="ltr">${esc(caravan.managerPhone)}</a>` : '';
+        const missing = !caravan.managerName || !caravan.hotelMakkah || !caravan.hotelMadinah;
+        card.innerHTML = `
+            <div class="my-caravan-head">
+                <h3>🚌 کاروان من</h3>
+                <button type="button" class="btn btn-outline btn-small" data-action="edit-caravan">✏️ ویرایش</button>
+            </div>
+            <dl class="detail-grid">
+                <div><dt>کاروان</dt><dd>${esc(caravan.name)}</dd></div>
+                <div><dt>استان</dt><dd>${esc(caravan.province)}</dd></div>
+                <div><dt>مدیر کاروان</dt><dd>${caravan.managerName ? esc(caravan.managerName) : empty}${phone}</dd></div>
+                <div><dt>🕋 هتل مکه</dt><dd>${caravan.hotelMakkah ? esc(caravan.hotelMakkah) : empty}</dd></div>
+                <div><dt>🕌 هتل مدینه</dt><dd>${caravan.hotelMadinah ? esc(caravan.hotelMadinah) : empty}</dd></div>
+            </dl>
+            ${missing ? '<p class="field-hint">جاهای خالی را با «ویرایش» کامل کنید؛ هتل ثبت‌شده در گزارش‌های مکه و مدینه خودکار نوشته می‌شود.</p>' : ''}`;
+    },
+
+    async saveCaravan() {
+        const caravan = this.currentUser && this.currentUser.caravan;
+        const form = document.getElementById('my-caravan-form');
+        if (!caravan || !form) return;
+
+        auth.setBusy(form, true);
+        try {
+            const result = await api.updateCaravan(caravan.id, {
+                managerName: document.getElementById('mc-manager').value.trim(),
+                managerPhone: document.getElementById('mc-manager-phone').value.trim(),
+                hotelMakkah: document.getElementById('mc-hotel-makkah').value.trim(),
+                hotelMadinah: document.getElementById('mc-hotel-madinah').value.trim()
+            });
+            this.currentUser.caravan = result.caravan;
+            this.renderCaravanCard(false);
+            this.updateHotel();
+            auth.showToast('اطلاعات کاروان ذخیره شد.');
+        } catch (e) {
+            auth.showToast(e.message, 'error');
+            auth.setBusy(form, false);
+        }
+    },
+
     // Show which caravan reports are sent for (set from the user's account)
     showCaravan() {
+        this.renderCaravanCard(false);
+        this.updateHotel();
         const el = document.getElementById('report-caravan-info');
         if (!el) return;
         const caravan = this.currentUser && this.currentUser.caravan;
@@ -84,6 +227,7 @@ const honoree = {
             type: document.getElementById('report-type').value,
             region: document.getElementById('region').value,
             urgent: document.getElementById('urgent').checked,
+            hotel: document.getElementById('report-hotel').value.trim(),
             description: document.getElementById('description').value.trim()
         };
 

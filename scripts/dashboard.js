@@ -27,6 +27,7 @@ const dashboard = {
         this.updateStats();
         this.renderActivityList();
         this.renderDepartmentSummary();
+        this.renderUpdates();
         this.filterReports();
         if (window.adminDashboard && this.isManager()) adminDashboard.render();
     },
@@ -122,6 +123,11 @@ const dashboard = {
                     if (card) reportDetail.open(card.dataset.reportId);
                 });
             });
+
+            const banner = document.getElementById('honorary-updates');
+            if (banner) banner.addEventListener('click', (e) => {
+                if (e.target.closest('[data-go-reports]')) router.navigateTo('reports');
+            });
         }
     },
 
@@ -163,6 +169,76 @@ const dashboard = {
         return [...reports].sort((a, b) => urgentOpen(b) - urgentOpen(a) || new Date(b.createdAt) - new Date(a.createdAt));
     },
 
+    // ---------- Progress and new replies (honorary staff) ----------
+
+    // Which report versions this user has already opened, kept on this device
+    seenStore() {
+        const user = auth.getCurrentUser();
+        const key = user ? 'hamyarSeen:' + user.id : '';
+        if (this.seenKey !== key) {
+            this.seenKey = key;
+            try { this.seen = JSON.parse(localStorage.getItem(key) || '{}'); } catch (e) { this.seen = {}; }
+        }
+        return this.seen;
+    },
+
+    markSeen(report) {
+        if (this.getRole() !== 'honorary' || !this.hasUpdate(report)) return;
+        const seen = this.seenStore();
+        seen[report.id] = report.updatedAt;
+        try { localStorage.setItem(this.seenKey, JSON.stringify(seen)); } catch (e) { /* kept in memory */ }
+        this.renderUpdates();
+        this.renderActivityList();
+        this.filterReports();
+    },
+
+    // Something changed (reply or status) since the honorary staff member last opened it
+    hasUpdate(report) {
+        if (this.getRole() !== 'honorary' || report.updatedAt === report.createdAt) return false;
+        return this.seenStore()[report.id] !== report.updatedAt;
+    },
+
+    updateBadge(report) {
+        if (!this.hasUpdate(report)) return '';
+        return `<span class="update-badge">🔔 ${report.reply ? 'پاسخ تازه' : 'وضعیت تازه'}</span>`;
+    },
+
+    renderUpdates() {
+        const banner = document.getElementById('honorary-updates');
+        if (!banner) return;
+        const count = this.getRole() === 'honorary' ? this.visibleReports().filter(r => this.hasUpdate(r)).length : 0;
+        banner.classList.toggle('hidden', count === 0);
+        if (count === 0) return;
+        banner.innerHTML = `
+            <span>🔔 ${count.toLocaleString('fa-IR')} گزارش شما پاسخ یا وضعیت تازه دارد.</span>
+            <button type="button" class="btn btn-primary btn-small" data-go-reports>مشاهده</button>`;
+    },
+
+    // When the report reached a status: creation time, or the last history entry setting it
+    statusTime(report, status) {
+        if (status === 'pending') return report.createdAt;
+        const label = `«${STATUS_LABELS[status]}»`;
+        const entry = [...(report.history || [])].reverse().find(h => h.action.includes(label));
+        return entry ? entry.at : null;
+    },
+
+    // ثبت شد → در حال بررسی → پاسخ داده شد
+    progressSteps(report, withDates = false) {
+        const current = PROGRESS_STEPS.findIndex(step => step.status === report.status);
+        return `<ol class="progress-steps${withDates ? '' : ' is-compact'}">${PROGRESS_STEPS.map((step, i) => {
+            const state = i < current ? 'is-done' : i === current ? 'is-current' : '';
+            const at = withDates && i <= current ? this.statusTime(report, step.status) : null;
+            return `<li class="${state}"><span class="step-dot">${i < current || step.status === 'answered' && i === current ? '✓' : (i + 1).toLocaleString('fa-IR')}</span>
+                <span class="step-label">${step.label}</span>${at ? `<small>${this.formatDate(at, true)}</small>` : ''}</li>`;
+        }).join('')}</ol>`;
+    },
+
+    hotelLabel(report) {
+        if (!report.hotel) return '';
+        const city = CITY_LABELS[report.stage];
+        return this.escapeHtml(report.hotel) + (city ? ` (${city})` : '');
+    },
+
     urgentBadge(report) {
         return report.urgent ? '<span class="urgent-badge">🚨 فوری</span>' : '';
     },
@@ -187,24 +263,27 @@ const dashboard = {
             return;
         }
 
-        const showDept = this.getRole() !== 'honorary';
+        const honorary = this.getRole() === 'honorary';
+        const showDept = !honorary;
 
         container.innerHTML = this.sortReports(reports).map(report => `
-            <div class="report-card${report.urgent ? ' is-urgent' : ''}" data-report-id="${this.escapeHtml(report.id)}">
+            <div class="report-card${report.urgent ? ' is-urgent' : ''}${this.hasUpdate(report) ? ' has-update' : ''}" data-report-id="${this.escapeHtml(report.id)}">
                 <div class="report-card-header">
                     <div class="report-card-title">
-                        <h4>${this.urgentBadge(report)}${this.truncate(report.description, 100)}</h4>
+                        <h4>${this.updateBadge(report)}${this.urgentBadge(report)}${this.truncate(report.description, 100)}</h4>
                         <div class="report-card-meta">
                             <span class="report-meta-item">🚗 ${this.escapeHtml(report.caravan)}</span>
                             <span class="report-meta-item">📍 ${this.escapeHtml(report.region)}</span>
                             ${report.category ? `<span class="report-meta-item">📂 ${this.getCategoryLabel(report.category)}</span>` : ''}
                             ${report.stage ? `<span class="report-meta-item">🧭 ${this.getStageLabel(report.stage)}</span>` : ''}
+                            ${report.hotel ? `<span class="report-meta-item">🏨 ${this.hotelLabel(report)}</span>` : ''}
                             <span class="report-meta-item">🏷️ ${this.getTypeLabel(report.type)}</span>
                             ${showDept ? `<span class="report-meta-item">👤 ${this.getDepartmentLabel(report.assignedTo)}</span>` : ''}
                         </div>
                     </div>
                     ${this.statusBadge(report.status)}
                 </div>
+                ${honorary ? this.progressSteps(report) : ''}
                 <div class="report-card-meta">
                     <span>📅 ${this.formatDate(report.createdAt)}</span>
                     <span>کد: ${this.escapeHtml(report.id)}</span>
@@ -234,7 +313,7 @@ const dashboard = {
             <div class="activity-item" data-report-id="${this.escapeHtml(report.id)}" style="cursor: pointer;">
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--spacing-sm);">
                     <div>
-                        <p><strong>${this.urgentBadge(report)}${this.truncate(report.description, 80)}</strong></p>
+                        <p><strong>${this.updateBadge(report)}${this.urgentBadge(report)}${this.truncate(report.description, 80)}</strong></p>
                         <p style="font-size: 0.875rem; color: var(--text-light); margin-top: var(--spacing-xs)">
                             🚗 ${this.escapeHtml(report.caravan)} • ${this.getTypeLabel(report.type)}
                         </p>

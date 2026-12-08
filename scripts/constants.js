@@ -50,6 +50,19 @@ const STAGE_LABELS = {
     return: 'بازگشت'
 };
 
+// Travel stages that take place in a holy city; a report there names the hotel
+const CITY_LABELS = {
+    makkah: 'مکه',
+    madinah: 'مدینه'
+};
+
+// Steps a report goes through, as shown to the honorary staff member who sent it
+const PROGRESS_STEPS = [
+    { status: 'pending', label: 'ثبت شد' },
+    { status: 'in_review', label: 'در حال بررسی' },
+    { status: 'answered', label: 'پاسخ داده شد' }
+];
+
 const TYPES_BY_CATEGORY = {
     process: ['registration', 'contract', 'cash', 'meetings', 'managers', 'catering', 'process_other'],
     trip: ['flight', 'food', 'accommodation', 'transport', 'shopping', 'health', 'incident', 'other']

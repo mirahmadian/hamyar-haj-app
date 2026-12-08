@@ -4,6 +4,7 @@ const team = {
     caravans: [],
     unassigned: [],
     invites: [],
+    editingCaravan: null,
     bound: false,
 
     init() {
@@ -33,6 +34,9 @@ const team = {
             if (action === 'revoke-invite') this.revokeInvite(code, btn);
             if (action === 'attach-user') this.attachUser(user, btn);
             if (action === 'invite-for') this.prefillInvite(btn.dataset.caravan, btn.dataset.gender);
+            if (action === 'edit-caravan') { this.editingCaravan = btn.dataset.caravan; this.renderCaravans(); }
+            if (action === 'cancel-caravan') { this.editingCaravan = null; this.renderCaravans(); }
+            if (action === 'save-caravan') this.saveCaravan(btn.dataset.caravan, btn);
         });
     },
 
@@ -66,7 +70,7 @@ const team = {
         const esc = v => dashboard.escapeHtml(v);
 
         if (this.caravans.length === 0) {
-            body.innerHTML = '<tr><td colspan="4" class="empty-cell">هنوز کاروانی ثبت نشده است. از فرم بالا کاروان اضافه کنید.</td></tr>';
+            body.innerHTML = '<tr><td colspan="5" class="empty-cell">هنوز کاروانی ثبت نشده است. از فرم بالا کاروان اضافه کنید.</td></tr>';
             return;
         }
 
@@ -86,14 +90,57 @@ const team = {
                 </td>`;
         };
 
+        const detailsCell = c => {
+            if (this.editingCaravan === c.id) {
+                return `
+                <td class="caravan-edit">
+                    <input type="text" data-field="managerName" maxlength="80" placeholder="نام مدیر کاروان" value="${esc(c.managerName)}">
+                    <input type="tel" data-field="managerPhone" maxlength="20" dir="ltr" placeholder="تلفن مدیر" value="${esc(c.managerPhone)}">
+                    <input type="text" data-field="hotelMakkah" maxlength="100" placeholder="هتل مکه" value="${esc(c.hotelMakkah)}">
+                    <input type="text" data-field="hotelMadinah" maxlength="100" placeholder="هتل مدینه" value="${esc(c.hotelMadinah)}">
+                    <span class="actions-cell">
+                        <button type="button" class="btn btn-primary btn-small" data-action="save-caravan" data-caravan="${esc(c.id)}">ذخیره</button>
+                        <button type="button" class="btn-link" data-action="cancel-caravan">انصراف</button>
+                    </span>
+                </td>`;
+            }
+            const line = (label, value) => `<span class="caravan-detail">${label}: ${value ? esc(value) : '<span class="muted">—</span>'}</span>`;
+            return `
+                <td>
+                    ${line('مدیر', c.managerName + (c.managerPhone ? ' · ' + c.managerPhone : ''))}
+                    ${line('🕋 مکه', c.hotelMakkah)}
+                    ${line('🕌 مدینه', c.hotelMadinah)}
+                    <button type="button" class="btn-link" data-action="edit-caravan" data-caravan="${esc(c.id)}">✏️ ویرایش</button>
+                </td>`;
+        };
+
         body.innerHTML = this.caravans.map(c => `
             <tr>
                 <td>${esc(c.province)}</td>
                 <td>${esc(c.name)}</td>
+                ${detailsCell(c)}
                 ${genderCell(c, 'female')}
                 ${genderCell(c, 'male')}
             </tr>
         `).join('');
+    },
+
+    async saveCaravan(caravanId, btn) {
+        const cell = btn.closest('td');
+        const data = {};
+        cell.querySelectorAll('[data-field]').forEach(input => { data[input.dataset.field] = input.value.trim(); });
+        btn.disabled = true;
+        try {
+            const { caravan } = await api.updateCaravan(caravanId, data);
+            const target = this.caravans.find(c => c.id === caravanId);
+            if (target) Object.assign(target, caravan);
+            this.editingCaravan = null;
+            this.renderCaravans();
+            auth.showToast('اطلاعات کاروان ذخیره شد.');
+        } catch (e) {
+            auth.showToast(e.message, 'error');
+            btn.disabled = false;
+        }
     },
 
     renderUnassigned(caravanOptions) {
