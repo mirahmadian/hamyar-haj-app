@@ -6,11 +6,23 @@ const IMPORT_COLUMNS = [
     { key: 'phone', label: 'شماره همراه', width: 16 },
     { key: 'gender', label: 'جنسیت', width: 10 },
     { key: 'province', label: 'استان', width: 18 },
-    { key: 'caravan', label: 'کاروان', width: 24 }
+    { key: 'caravan', label: 'کاروان', width: 24 },
+    { key: 'managerName', label: 'مدیر کاروان', width: 22 },
+    { key: 'managerPhone', label: 'تلفن مدیر کاروان', width: 16 },
+    { key: 'hotelMakkah', label: 'هتل مکه', width: 22 },
+    { key: 'hotelMadinah', label: 'هتل مدینه', width: 22 }
 ];
 
+// Optional caravan details carried by each row
+const IMPORT_CARAVAN_FIELDS = ['managerName', 'managerPhone', 'hotelMakkah', 'hotelMadinah'];
+
 // Header words recognised for each column, checked in this order
+// (manager columns before "کاروان" and "تلفن", which their titles contain)
 const IMPORT_HEADER_WORDS = [
+    ['managerPhone', ['تلفن مدیر', 'شماره مدیر', 'همراه مدیر', 'موبایل مدیر', 'manager phone', 'manager mobile']],
+    ['managerName', ['مدیر کاروان', 'مدیر', 'manager']],
+    ['hotelMakkah', ['هتل مکه', 'مکه', 'makkah', 'mecca', 'makkah hotel']],
+    ['hotelMadinah', ['هتل مدینه', 'مدینه', 'madinah', 'medina', 'madinah hotel']],
     ['caravan', ['کاروان', 'caravan']],
     ['phone', ['شماره همراه', 'همراه', 'موبایل', 'تلفن', 'شماره تماس', 'phone', 'mobile']],
     ['gender', ['جنسیت', 'جنس', 'gender', 'sex']],
@@ -134,6 +146,7 @@ const importer = {
                 province: get(row, 'province'),
                 caravan: get(row, 'caravan')
             };
+            IMPORT_CARAVAN_FIELDS.forEach(f => { record[f] = get(row, f); });
             if (Object.values(record).slice(1).some(Boolean)) records.push(record);
         }
         return records;
@@ -150,6 +163,8 @@ const importer = {
         if (phone && !/^09\d{9}$/.test(phone)) list.push('شماره همراه نامعتبر');
         if (phone && seenPhones.has(phone)) list.push('شماره تکراری در فایل');
         if (phone) seenPhones.add(phone);
+        const managerPhone = this.phone(record.managerPhone);
+        if (managerPhone && !/^0\d{9,11}$/.test(managerPhone)) list.push('تلفن مدیر کاروان نامعتبر');
         return list;
     },
 
@@ -190,6 +205,7 @@ const importer = {
                     <td>${esc(GENDER_LABELS[this.genderKey(r.gender)] || r.gender)}</td>
                     <td>${esc(this.provinceName(r.province) || r.province)}</td>
                     <td>${esc(r.caravan)}</td>
+                    <td class="caravan-cell">${this.caravanDetails(r)}</td>
                     <td>${issues.length
                         ? `<span class="status-badge status-error">${esc(issues.join('، '))}</span>`
                         : '<span class="status-badge status-answered">آماده</span>'}</td>
@@ -212,6 +228,17 @@ const importer = {
         document.getElementById('import-preview').classList.remove('hidden');
     },
 
+    caravanDetails(r) {
+        const esc = v => dashboard.escapeHtml(v);
+        const parts = [];
+        if (r.managerName || r.managerPhone) {
+            parts.push(`مدیر: ${esc(r.managerName)}${r.managerPhone ? ` <span dir="ltr">${esc(this.phone(r.managerPhone) || r.managerPhone)}</span>` : ''}`);
+        }
+        if (r.hotelMakkah) parts.push(`🕋 ${esc(r.hotelMakkah)}`);
+        if (r.hotelMadinah) parts.push(`🕌 ${esc(r.hotelMadinah)}`);
+        return parts.length ? parts.map(p => `<span class="caravan-detail">${p}</span>`).join('') : '<span class="muted">—</span>';
+    },
+
     // ---------- Sending ----------
 
     async submit() {
@@ -223,12 +250,14 @@ const importer = {
         btn.disabled = true;
         const results = [];
         let caravansCreated = 0;
+        let caravansUpdated = 0;
         try {
             for (let i = 0; i < ready.length; i += IMPORT_CHUNK) {
                 btn.textContent = `در حال ثبت… ${Math.min(i + IMPORT_CHUNK, ready.length).toLocaleString('fa-IR')} از ${ready.length.toLocaleString('fa-IR')}`;
                 const res = await api.importStaff(ready.slice(i, i + IMPORT_CHUNK));
                 results.push(...res.results);
                 caravansCreated += res.caravansCreated;
+                caravansUpdated += res.caravansUpdated || 0;
             }
         } catch (e) {
             auth.showToast(e.message, 'error');
@@ -248,10 +277,10 @@ const importer = {
             results.push({ ...r, status: 'error', message: issues.length ? issues.join('، ') : 'ارسال نشد؛ این ردیف‌ها را دوباره وارد کنید' });
         });
         this.results = results.sort((a, b) => a.row - b.row);
-        this.renderResults(caravansCreated);
+        this.renderResults(caravansCreated, caravansUpdated);
     },
 
-    renderResults(caravansCreated) {
+    renderResults(caravansCreated, caravansUpdated = 0) {
         const esc = v => dashboard.escapeHtml(v);
         const created = this.results.filter(r => r.status === 'created').length;
         const failed = this.results.length - created;
@@ -259,6 +288,7 @@ const importer = {
         document.getElementById('import-result-summary').innerHTML = `
             <span class="count-chip is-full">${created.toLocaleString('fa-IR')} نفر ثبت شد و کد دعوت گرفت</span>
             ${caravansCreated ? `<span class="count-chip">${caravansCreated.toLocaleString('fa-IR')} کاروان تازه ساخته شد</span>` : ''}
+            ${caravansUpdated ? `<span class="count-chip">مدیر یا هتل ${caravansUpdated.toLocaleString('fa-IR')} کاروان به‌روز شد</span>` : ''}
             ${failed ? `<span class="count-chip is-error">${failed.toLocaleString('fa-IR')} ردیف ثبت نشد</span>` : ''}`;
 
         document.getElementById('import-result-body').innerHTML = this.results.map(r => `
@@ -306,11 +336,12 @@ const importer = {
             { name: 'همکاران', rows: [header], widths },
             {
                 name: 'راهنما',
-                widths: [28, 16, 10, 18, 24],
+                widths,
                 rows: [
                     header,
-                    ['زهرا احمدی', '09121234567', 'خانم', 'تهران', 'کاروان ۱۲۳'],
-                    ['علی رضایی', '09351234567', 'آقا', 'اصفهان', 'کاروان ۴۵۶'],
+                    ['زهرا احمدی', '09121234567', 'خانم', 'تهران', 'کاروان ۱۲۳', 'حاج آقای محمدی', '09123334444', 'ابراج الکسوه', 'قصرالدیار'],
+                    ['مریم کریمی', '09191234567', 'خانم', 'تهران', 'کاروان ۱۲۳', '', '', '', ''],
+                    ['علی رضایی', '09351234567', 'آقا', 'اصفهان', 'کاروان ۴۵۶', '', '', 'هیلتون مکه', ''],
                     [],
                     ['نکته‌ها:'],
                     ['اطلاعات را در برگه «همکاران» وارد کنید؛ این برگه فقط نمونه است.'],
@@ -318,7 +349,9 @@ const importer = {
                     ['استان: نام یکی از ۳۱ استان کشور.'],
                     ['کاروان: نام یا شماره کاروان؛ اگر در سامانه نباشد خودکار ساخته می‌شود.'],
                     [`از هر کاروان حداکثر ${MEMBERS_PER_GENDER} خانم و ${MEMBERS_PER_GENDER} آقا پذیرفته می‌شود.`],
-                    ['شماره همراه اختیاری است ولی برای جلوگیری از ثبت تکراری توصیه می‌شود.']
+                    ['شماره همراه اختیاری است ولی برای جلوگیری از ثبت تکراری توصیه می‌شود.'],
+                    ['مدیر کاروان، تلفن مدیر، هتل مکه و هتل مدینه اختیاری‌اند و برای هر کاروان یک بار نوشتنشان کافی است.'],
+                    ['خانه خالی، اطلاعات قبلی کاروان را تغییر نمی‌دهد؛ برای تکمیل هتل‌ها می‌توانید همین فایل را بعداً دوباره بفرستید.']
                 ]
             }
         ]);
