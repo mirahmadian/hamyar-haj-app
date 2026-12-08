@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سامانه بازرسی بعثه</title>
+    <meta name="claude:search" content="سامانه وب فارسی برای ثبت و پیگیری گزارش‌های همکاران افتخاری حج و پاسخ‌گویی مسئولین بخش‌ها. کاربر وارد می‌شود، گزارش ثبت می‌کند، وضعیت گزارش‌ها را در داشبورد می‌بیند و مدیر گزارش‌ها را ارجاع می‌دهد. داشبورد راست‌به‌چپ با کارت‌های آمار، جدول گزارش‌ها و پنجره جزئیات.">
+    <script>try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){var _m={};Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return k in _m?_m[k]:null},setItem:function(k,v){_m[k]=String(v)},removeItem:function(k){delete _m[k]},clear:function(){_m={}}}})}</script>
+    <link rel="stylesheet" href="public/styles/main.css">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="login-page" class="page">
+        <div class="login-container">
+            <div class="login-header">
+                <div class="login-icon">🏛️</div>
+                <h1>سامانه بازرسی بعثه</h1>
+                <p>مدیریت همکاران افتخاری</p>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="username">نام کاربری</label>
+                    <input type="text" id="username" name="username" dir="ltr" autocomplete="username" required placeholder="نام کاربری خود را وارد کنید">
+                </div>
+
+                <div class="form-group">
+                    <label for="password">رمز عبور</label>
+                    <input type="password" id="password" name="password" autocomplete="current-password" required placeholder="رمز عبور خود را وارد کنید">
+                </div>
+
+                <button type="submit" class="btn btn-primary">ورود به سامانه</button>
+                <p class="auth-switch">همکار افتخاری هستید و حساب ندارید؟ <a href="#" data-auth-switch="register">ثبت‌نام کنید</a></p>
+            </form>
+
+            <form id="register-form" class="login-form hidden">
+                <div class="form-group">
+                    <label for="reg-name">نام و نام خانوادگی</label>
+                    <input type="text" id="reg-name" required maxlength="80" autocomplete="name">
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">شماره همراه</label>
+                    <input type="tel" id="reg-phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰">
+                </div>
+                <div class="form-group">
+                    <label for="reg-username">نام کاربری (حروف انگلیسی یا عدد)</label>
+                    <input type="text" id="reg-username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]{3,50}" dir="ltr" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">رمز عبور (حداقل ۶ نویسه)</label>
+                    <input type="password" id="reg-password" required minlength="6" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label for="reg-password2">تکرار رمز عبور</label>
+                    <input type="password" id="reg-password2" required minlength="6" autocomplete="new-password">
+                </div>
+                <button type="submit" class="btn btn-primary">ثبت‌نام همکار افتخاری</button>
+                <p class="auth-switch">حساب دارید؟ <a href="#" data-auth-switch="login">ورود</a></p>
+            </form>
+
+            <div class="login-info">
+                <p>مسئولین بخش‌ها و مدیر با نام کاربری و رمزی که از مدیر سامانه گرفته‌اند وارد شوند.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboard-page" class="page hidden">
+        <header class="header">
+            <div class="header-left">
+                <button class="hamburger" id="hamburger" type="button" aria-label="منو">
+                    <span id="hamburger-icon">☰</span>
+                </button>
+                <h1>سامانه بازرسی بعثه</h1>
+            </div>
+            <div class="header-right">
+                <span class="user-info" id="user-info">کاربر: -</span>
+                <button id="logout-btn" class="btn btn-outline">خروج</button>
+            </div>
+        </header>
+
+        <nav class="sidebar">
+            <div class="nav-section">
+                <h3>پنل اصلی</h3>
+                <a href="#" class="nav-link active" data-view="home">🏠 داشبورد</a>
+                <a href="#" class="nav-link" data-view="honorary" data-roles="honorary">📋 ثبت گزارش</a>
+                <a href="#" class="nav-link" data-view="reports" id="nav-reports">📰 گزارش‌ها</a>
+            </div>
+
+            <div class="nav-section">
+                <h3>اطلاع‌رسانی</h3>
+                <a href="#" class="nav-link" data-view="education">📚 آموزش و سوالات متداول</a>
+            </div>
+
+            <div class="nav-section user-section">
+                <h3>حساب کاربری</h3>
+                <a href="#" class="nav-link" data-view="profile">👤 تنظیمات</a>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Home/Dashboard View -->
+            <section id="view-home" class="view active">
+                <div class="welcome-section">
+                    <h2>به سامانه بازرسی بعثه خوش آمدید</h2>
+                    <p>بهترین روش برای ارتباط با مسئولین مربوطه</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">📝</div>
+                        <div class="stat-content">
+                            <h3>کل گزارش‌ها</h3>
+                            <p class="stat-value" id="total-reports">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">⏳</div>
+                        <div class="stat-content">
+                            <h3>باز (بدون پاسخ)</h3>
+                            <p class="stat-value" id="pending-reports">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-content">
+                            <h3>پاسخ داده شد</h3>
+                            <p class="stat-value" id="answered-reports">0</p>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon">🚪</div>
+                        <div class="stat-content">
+                            <h3>کاروان‌ها</h3>
+                            <p class="stat-value" id="caravan-count">0</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-activity hidden" data-roles="admin">
+                    <h3>وضعیت گزارش‌ها به تفکیک مسئول</h3>
+                    <div class="table-wrapper">
+                        <table class="summary-table">
+                            <thead>
+                                <tr>
+                                    <th>مسئول</th>
+                                    <th>در انتظار بررسی</th>
+                                    <th>در حال بررسی</th>
+                                    <th>پاسخ داده شد</th>
+                                    <th>مجموع</th>
+                                </tr>
+                            </thead>
+                            <tbody id="department-summary-body"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>فعالیت‌های اخیر</h3>
+                    <div class="activity-list" id="activity-list">
+                        <p class="no-activity">هنوز فعالیتی ثبت نشده است</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Honorary Panel - Report Form -->
+            <section id="view-honorary" class="view hidden">
+                <div class="view-header">
+                    <h2>📋 ثبت گزارش جدید</h2>
+                    <p>مشکل، مسئله یا سؤال خود را ثبت کنید</p>
+                </div>
+
+                <form id="report-form" class="report-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="province">نام استان *</label>
+                            <select id="province" name="province" required>
+                                <option value="">انتخاب کنید</option>
+                                <option value="تهران">تهران</option>
+                                <option value="اصفهان">اصفهان</option>
+                                <option value="خوزستان">خوزستان</option>
+                                <option value="فارس">فارس</option>
+                                <option value="آذربایجان شرقی">آذربایجان شرقی</option>
+                                <option value="آذربایجان غربی">آذربایجان غربی</option>
+                                <option value="کرمانشاه">کرمانشاه</option>
+                                <option value="مرکزی">مرکزی</option>
+                                <option value="خراسان رضوی">خراسان رضوی</option>
+                                <option value="سمنان">سمنان</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="caravan">نام کاروان *</label>
+                            <select id="caravan" name="caravan" required>
+                                <option value="">انتخاب کنید</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="region">منطقه *</label>
+                            <select id="region" name="region" required>
+                                <option value="">انتخاب کنید</option>
+                                <option value="تهران">تهران</option>
+                                <option value="صفه‌ان">صفه‌ان</option>
+                                <option value="کرج">کرج</option>
+                                <option value="قزوین">قزوین</option>
+                                <option value="چند ایران">چند ایران</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="report-type">نوع مشکل *</label>
+                        <select id="report-type" name="report-type" required>
+                            <option value="">انتخاب کنید</option>
+                            <option value="registration">فرآیند ثبت‌نام</option>
+                            <option value="flight">مسائل پرواز</option>
+                            <option value="food">مسائل تغذیه</option>
+                            <option value="accommodation">مسائل اسکان</option>
+                            <option value="transport">مسائل نقل‌قول</option>
+                            <option value="shopping">مسائل خرید</option>
+                            <option value="other">سایر موارد</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">توضیحات *</label>
+                        <textarea id="description" name="description" rows="5" required placeholder="شرح کامل مشکل یا مسئله خود را بنویسید..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-large">ارسال گزارش</button>
+                </form>
+            </section>
+
+            <!-- Reports List View -->
+            <section id="view-reports" class="view hidden">
+                <div class="view-header">
+                    <h2 id="reports-title">📰 گزارش‌ها</h2>
+                    <p id="reports-subtitle">نمایش تمام گزارش‌های ثبت شده</p>
+                </div>
+
+                <div class="filter-bar">
+                    <div class="filter-group">
+                        <label for="filter-status">وضعیت:</label>
+                        <select id="filter-status">
+                            <option value="all">همه</option>
+                            <option value="pending">در انتظار بررسی</option>
+                            <option value="in_review">در حال بررسی</option>
+                            <option value="answered">پاسخ داده شد</option>
+                        </select>
+                    </div>
+                    <div class="filter-group hidden" data-roles="admin">
+                        <label for="filter-department">مسئول:</label>
+                        <select id="filter-department">
+                            <option value="all">همه</option>
+                            <option value="nutrition">ناظر تغذیه</option>
+                            <option value="accommodation">ناظر اسکان</option>
+                            <option value="transport">ناظر نقل‌قول</option>
+                            <option value="regional">بازرس منطقه</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-type">نوع:</label>
+                        <select id="filter-type">
+                            <option value="all">همه</option>
+                            <option value="registration">فرآیند ثبت‌نام</option>
+                            <option value="flight">مسائل پرواز</option>
+                            <option value="food">مسائل تغذیه</option>
+                            <option value="accommodation">مسائل اسکان</option>
+                            <option value="transport">مسائل نقل‌قول</option>
+                            <option value="shopping">مسائل خرید</option>
+                            <option value="other">سایر موارد</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="reports-list" id="reports-container">
+                    <p class="no-reports">هنوز هیچ گزارشی ثبت نشده است</p>
+                </div>
+            </section>
+
+            <!-- Education/FAQ View -->
+            <section id="view-education" class="view hidden">
+                <div class="view-header">
+                    <h2>📚 آموزش و سوالات متداول</h2>
+                    <p>پاسخ به سوالات شما درباره پروژه</p>
+                </div>
+
+                <div class="faq-categories">
+                    <button class="faq-category-btn active" data-category="all">همه موارد</button>
+                    <button class="faq-category-btn" data-category="food">تغذیه</button>
+                    <button class="faq-category-btn" data-category="logistics">لجستیک</button>
+                    <button class="faq-category-btn" data-category="process">فرآیند کاروان</button>
+                    <button class="faq-category-btn" data-category="other">سایر موارد</button>
+                </div>
+
+                <div class="faq-list" id="faq-container">
+                    <article class="faq-item">
+                        <h3>چرا برنج هندی استفاده می‌شود؟</h3>
+                        <p>برنج هندی برای تأمین نیاز تغذیه‌ای بیش از ۸۰,۰۰۰ نفر مورد استفاده قرار می‌گیرد. این برنج با کیفیت بالا، مقوی و مناسب برای وجود‌آفرینی و تهیه غذا برای کاروان است. برنج ایرانی نیز در مجموعه مورد استفاده قرار می‌گیرد، اما برنج هندی به دلیل فرآورده بزرگتر و مناسب‌تر برای افزایش حجم خرده را در بهسازی ادخال می‌شود.</p>
+                    </article>
+
+                    <article class="faq-item">
+                        <h3>چرا طول سفر ۳۵ روز است؟</h3>
+                        <p>طول سفر ۳۵ روز به دلیل چند عامل کلیدی است:
+                        1. مسافرت با راه‌دوزها از تهران به تهران (۱۱ روز)
+                        2. حضور در مراکز مختلف (۱۸ روز)
+                        3. مدت زمان پرواز برنامه‌ریزی شده
+                        4. امکان حضور تمام نفرات با برنامه یکپارچه
+                        5. تنظیم مجدد پروازهای مقاصد کمی کشور برای هماهنگی افراد</p>
+                    </article>
+
+                    <article class="faq-item">
+                        <h3>چگونه می‌توانم گزارش مشکلی دهیم؟</h3>
+                        <p>برای ثبت گزارش، از منوی پنل اصلی نام «ثبت گزارش» را انتخاب کنید و فرم را پر کنید. گزارش شما به صورت خودکار به مسئول مربوطه ارجاع داده می‌شود و پاسخ را دریافت خواهید کرد.</p>
+                    </article>
+
+                    <article class="faq-item">
+                        <h3>چگونه اطلاعات کاروان را پیدا کنم؟</h3>
+                        <p>در فرم ثبت نام، ابتدا نام استان خود را انتخاب کنید، سپس در منوی کشویی کاروان‌ها، نام کاروان مورد نظر را از بین لیست گزینه‌های موجود انتخاب کنید.</p>
+                    </article>
+                </div>
+            </section>
+
+            <!-- Profile Settings View -->
+            <section id="view-profile" class="view hidden">
+                <div class="view-header">
+                    <h2>👤 تنظیمات حساب کاربری</h2>
+                    <p>مدیریت پروفایل و اطلاعات فردی</p>
+                </div>
+
+                <form id="profile-form" class="profile-form">
+                    <div class="form-group">
+                        <label for="profile-name">نام و نام خانوادگی</label>
+                        <input type="text" id="profile-name" name="profile-name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-phone">شماره تماس</label>
+                        <input type="tel" id="profile-phone" name="profile-phone" placeholder="0912xxxxxxx">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile-email">ایمیل</label>
+                        <input type="email" id="profile-email" name="profile-email">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- Report Detail Modal -->
+    <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true">
+        <div class="modal-content">
+            <button type="button" class="modal-close" data-close-modal aria-label="بستن">✕</button>
+            <div id="report-modal-body"></div>
+        </div>
+    </div>
+
+    <script src="scripts/api.js"></script>
+    <script src="scripts/router.js"></script>
+    <script src="scripts/auth.js"></script>
+    <script src="scripts/dashboard.js"></script>
+    <script src="scripts/honoree.js"></script>
+    <script src="scripts/report-detail.js"></script>
+</body>
+</html>

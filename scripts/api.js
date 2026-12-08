@@ -1,0 +1,58 @@
+// Connection to the Hamyar-Haj server (Cloudflare Worker + D1)
+const API_BASE = 'https://hamyar-haj-api.hamyar-karevan.workers.dev/api';
+const TOKEN_KEY = 'hamyarToken';
+
+const api = {
+    getToken() {
+        try { return localStorage.getItem(TOKEN_KEY); } catch (e) { return null; }
+    },
+
+    setToken(token) {
+        try {
+            if (token) localStorage.setItem(TOKEN_KEY, token);
+            else localStorage.removeItem(TOKEN_KEY);
+        } catch (e) { /* storage unavailable: session lasts until reload */ }
+        this.memoryToken = token;
+    },
+
+    async request(method, path, data) {
+        const token = this.getToken() || this.memoryToken;
+        const headers = {};
+        if (data !== undefined) headers['Content-Type'] = 'application/json';
+        if (token) headers['Authorization'] = 'Bearer ' + token;
+
+        let response;
+        try {
+            response = await fetch(API_BASE + path, {
+                method,
+                headers,
+                body: data === undefined ? undefined : JSON.stringify(data)
+            });
+        } catch (e) {
+            throw new Error('اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید.');
+        }
+
+        let result = {};
+        try { result = await response.json(); } catch (e) { /* empty body */ }
+
+        if (response.status === 401 && path !== '/login') {
+            this.setToken(null);
+            if (window.auth && auth.currentUser) auth.handleExpired();
+        }
+        if (!response.ok) throw new Error(result.error || 'خطا در ارتباط با سرور');
+        return result;
+    },
+
+    login: (username, password) => api.request('POST', '/login', { username, password }),
+    register: (data) => api.request('POST', '/register', data),
+    me: () => api.request('GET', '/me'),
+    logout: () => api.request('POST', '/logout', {}),
+    updateProfile: (data) => api.request('PUT', '/me', data),
+    listReports: () => api.request('GET', '/reports'),
+    createReport: (data) => api.request('POST', '/reports', data),
+    updateReport: (id, data) => api.request('PATCH', '/reports/' + encodeURIComponent(id), data)
+};
+
+if (typeof window !== 'undefined') {
+    window.api = api;
+}
