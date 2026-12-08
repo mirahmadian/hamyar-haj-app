@@ -213,6 +213,7 @@ const importer = {
         }).join('');
 
         document.getElementById('import-preview-body').innerHTML = body;
+        labelCells(document.getElementById('import-preview-body'));
         const ok = this.rows.length - bad;
         document.getElementById('import-summary').innerHTML = `
             <span class="count-chip">${this.rows.length.toLocaleString('fa-IR')} ردیف</span>
@@ -232,10 +233,10 @@ const importer = {
         const esc = v => dashboard.escapeHtml(v);
         const parts = [];
         if (r.managerName || r.managerPhone) {
-            parts.push(`مدیر: ${esc(r.managerName)}${r.managerPhone ? ` <span dir="ltr">${esc(this.phone(r.managerPhone) || r.managerPhone)}</span>` : ''}`);
+            parts.push(`${icon('user')}مدیر: ${esc(r.managerName)}${r.managerPhone ? ` <span dir="ltr">${esc(this.phone(r.managerPhone) || r.managerPhone)}</span>` : ''}`);
         }
-        if (r.hotelMakkah) parts.push(`🕋 ${esc(r.hotelMakkah)}`);
-        if (r.hotelMadinah) parts.push(`🕌 ${esc(r.hotelMadinah)}`);
+        if (r.hotelMakkah) parts.push(`${icon('hotel')}مکه: ${esc(r.hotelMakkah)}`);
+        if (r.hotelMadinah) parts.push(`${icon('hotel')}مدینه: ${esc(r.hotelMadinah)}`);
         return parts.length ? parts.map(p => `<span class="caravan-detail">${p}</span>`).join('') : '<span class="muted">—</span>';
     },
 
@@ -304,6 +305,7 @@ const importer = {
                     ? `<button type="button" class="btn btn-outline btn-small" data-action="copy-import" data-code="${esc(r.code)}">کپی پیام دعوت</button>`
                     : ''}</td>
             </tr>`).join('');
+        labelCells(document.getElementById('import-result-body'));
 
         document.getElementById('import-download').classList.toggle('hidden', created === 0);
         document.getElementById('import-preview').classList.add('hidden');
@@ -320,7 +322,7 @@ const importer = {
         if (!result) return;
         try {
             await navigator.clipboard.writeText(this.messageFor(result));
-            btn.textContent = '✓ کپی شد';
+            btn.textContent = 'کپی شد';
             setTimeout(() => { btn.textContent = 'کپی پیام دعوت'; }, 2000);
         } catch (e) {
             auth.showToast('کپی خودکار ممکن نشد؛ از فایل نتیجه استفاده کنید.', 'error');

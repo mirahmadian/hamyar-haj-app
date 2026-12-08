@@ -77,12 +77,12 @@ const adminDashboard = {
         const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
         const cards = [
-            { icon: '📝', label: 'کل گزارش‌ها', value: fa(reports.length), sub: `${fa(lastWeek)} گزارش در ۷ روز اخیر`, go: 'reports' },
-            { icon: '⏳', label: 'باز (بدون پاسخ)', value: fa(open.length), sub: `${fa(reports.filter(r => r.status === 'pending').length)} هنوز بررسی نشده`, go: 'reports' },
-            { icon: '🚨', label: 'فوریِ باز', value: fa(urgentOpen.length), sub: urgentOpen.length ? 'نیاز به رسیدگی فوری' : 'مورد فوری بازی نیست', tone: urgentOpen.length ? 'danger' : '', go: 'reports', filter: 'urgent' },
-            { icon: '✅', label: 'نرخ پاسخ‌گویی', value: `${fa(pct(answered.length, reports.length))}٪`, sub: avg ? `میانگین زمان پاسخ: ${avg}` : 'هنوز پاسخی ثبت نشده', tone: 'success' },
-            { icon: '👥', label: 'همکاران افتخاری', value: fa(members), sub: capacity ? `${fa(pct(members, capacity))}٪ از ظرفیت ${fa(capacity)} نفر` : 'هنوز کاروانی ثبت نشده', go: 'team' },
-            { icon: '🚌', label: 'کاروان‌ها', value: fa(team.caravans.length), sub: `${fa(fullCaravans)} کاروان کامل · ${fa(openInvites)} دعوت باز`, go: 'team' }
+            { icon: 'files', label: 'کل گزارش‌ها', value: fa(reports.length), sub: `${fa(lastWeek)} گزارش در ۷ روز اخیر`, go: 'reports' },
+            { icon: 'hourglass', label: 'باز (بدون پاسخ)', value: fa(open.length), sub: `${fa(reports.filter(r => r.status === 'pending').length)} هنوز بررسی نشده`, tone: 'pending', go: 'reports' },
+            { icon: 'siren', label: 'فوریِ باز', value: fa(urgentOpen.length), sub: urgentOpen.length ? 'نیاز به رسیدگی فوری' : 'مورد فوری بازی نیست', tone: urgentOpen.length ? 'danger' : '', go: 'reports', filter: 'urgent' },
+            { icon: 'circle-check', label: 'نرخ پاسخ‌گویی', value: `${fa(pct(answered.length, reports.length))}٪`, sub: avg ? `میانگین زمان پاسخ: ${avg}` : 'هنوز پاسخی ثبت نشده', tone: 'success' },
+            { icon: 'users', label: 'همکاران افتخاری', value: fa(members), sub: capacity ? `${fa(pct(members, capacity))}٪ از ظرفیت ${fa(capacity)} نفر` : 'هنوز کاروانی ثبت نشده', go: 'team' },
+            { icon: 'bus', label: 'کاروان‌ها', value: fa(team.caravans.length), sub: `${fa(fullCaravans)} کاروان کامل · ${fa(openInvites)} دعوت باز`, go: 'team' }
         ];
 
         document.getElementById('admin-kpis').innerHTML = cards.map(c => {
@@ -90,7 +90,7 @@ const adminDashboard = {
                 ? `<a href="#" class="kpi-card is-link${c.tone ? ' is-' + c.tone : ''}" data-go="${c.go}"${c.filter ? ` data-filter="${c.filter}"` : ''}>`
                 : `<div class="kpi-card${c.tone ? ' is-' + c.tone : ''}">`;
             return `${open}
-                <span class="kpi-icon">${c.icon}</span>
+                <span class="kpi-icon">${icon(c.icon)}</span>
                 <span class="kpi-label">${c.label}</span>
                 <span class="kpi-value">${c.value}</span>
                 <span class="kpi-sub">${c.sub}</span>
@@ -193,11 +193,12 @@ const adminDashboard = {
             <tr>
                 <td>${DEPARTMENT_LABELS[r.dept]}</td>
                 <td>${r.open ? `<strong>${fa(r.open)}</strong>` : '۰'}</td>
-                <td>${r.urgent ? `<span class="urgent-badge">🚨 ${fa(r.urgent)}</span>` : '—'}</td>
+                <td>${r.urgent ? `<span class="urgent-badge">${icon('siren')}${fa(r.urgent)}</span>` : '—'}</td>
                 <td>${fa(r.answered)}</td>
                 <td>${r.avg || '—'}</td>
                 <td>${fa(r.total)}</td>
             </tr>`).join('');
+        labelCells(document.getElementById('admin-departments'));
     },
 
     renderUrgent(reports) {
@@ -205,15 +206,15 @@ const adminDashboard = {
             .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
         const el = document.getElementById('admin-urgent');
         if (urgent.length === 0) {
-            el.innerHTML = '<p class="chart-empty">✓ گزارش فوری بی‌پاسخی وجود ندارد.</p>';
+            el.innerHTML = `<p class="chart-empty">${icon('circle-check')}گزارش فوری بی‌پاسخی وجود ندارد.</p>`;
             return;
         }
         el.innerHTML = urgent.slice(0, 6).map(r => `
             <div class="urgent-item" data-report-id="${dashboard.escapeHtml(r.id)}">
                 <p><strong>${dashboard.truncate(r.description, 90)}</strong></p>
-                <p class="urgent-meta">🚗 ${dashboard.escapeHtml(r.caravan)} · 👤 ${dashboard.getDepartmentLabel(r.assignedTo)} · ⏱️ ${this.formatHours((Date.now() - new Date(r.createdAt)) / 36e5)} پیش</p>
+                <p class="urgent-meta"><span>${icon('bus')}${dashboard.escapeHtml(r.caravan)}</span><span>${icon('user')}${dashboard.getDepartmentLabel(r.assignedTo)}</span><span>${icon('clock')}${this.formatHours((Date.now() - new Date(r.createdAt)) / 36e5)} پیش</span></p>
             </div>`).join('')
-            + (urgent.length > 6 ? `<a href="#" class="btn-link" data-go="reports" data-filter="urgent">همه ${urgent.length.toLocaleString('fa-IR')} مورد فوری ←</a>` : '');
+            + (urgent.length > 6 ? `<a href="#" class="btn-link" data-go="reports" data-filter="urgent">همه ${urgent.length.toLocaleString('fa-IR')} مورد فوری ${icon('chevron-left')}</a>` : '');
     },
 
     renderCoverage(team) {
@@ -249,8 +250,8 @@ const adminDashboard = {
             ${missing.length ? `<ul class="coverage-list">${missing.map(x => `
                 <li><span>${dashboard.escapeHtml(x.c.name)} <small>(${dashboard.escapeHtml(x.c.province)})</small></span><span class="count-chip">${fa(x.n)} از ${fa(need)}</span></li>`).join('')}
             </ul>` : ''}
-            ${team.unassigned.length ? `<p class="field-hint">⚠️ ${fa(team.unassigned.length)} همکار به کاروانی وصل نیست.</p>` : ''}
-            <a href="#" class="btn-link" data-go="team">مدیریت کاروان‌ها و دعوت‌ها ←</a>`;
+            ${team.unassigned.length ? `<p class="field-hint">${icon('circle-alert')} ${fa(team.unassigned.length)} همکار به کاروانی وصل نیست.</p>` : ''}
+            <a href="#" class="btn-link" data-go="team">مدیریت کاروان‌ها و دعوت‌ها ${icon('chevron-left')}</a>`;
     },
 
     setText(id, value) {

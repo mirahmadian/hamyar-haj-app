@@ -52,10 +52,9 @@ const router = {
             });
         }
 
-        // Close mobile menu
-        if (window.innerWidth <= 1024) {
-            mobileMenu.close();
-        }
+        // Close mobile menu and start the new view at the top
+        mobileMenu.close();
+        if (typeof window.scrollTo === 'function') window.scrollTo(0, 0);
     },
 
     updateActiveNav() {
@@ -70,38 +69,46 @@ const router = {
     }
 };
 
-// Mobile menu toggle
+// Slide-in menu on phones (the sidebar), opened from the tab bar
 const mobileMenu = {
     isOpen: false,
 
     init() {
-        const hamburger = document.querySelector('.hamburger');
-        if (hamburger) {
-            hamburger.addEventListener('click', () => {
-                this.toggle();
-            });
-        }
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('[data-menu-toggle]')) this.toggle();
+            else if (e.target.closest('[data-menu-close]')) this.close();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.isOpen) this.close();
+        });
     },
 
     toggle() {
-        const sidebar = document.querySelector('.sidebar');
-        this.isOpen = !this.isOpen;
+        if (this.isOpen) this.close();
+        else this.open();
+    },
 
-        if (this.isOpen) {
-            sidebar.classList.add('open');
-        } else {
-            sidebar.classList.remove('open');
-        }
+    open() {
+        this.isOpen = true;
+        document.querySelector('.sidebar').classList.add('open');
+        document.body.classList.add('menu-open');
     },
 
     close() {
         const sidebar = document.querySelector('.sidebar');
         this.isOpen = false;
-        if (sidebar) {
-            sidebar.classList.remove('open');
-        }
+        if (sidebar) sidebar.classList.remove('open');
+        document.body.classList.remove('menu-open');
     }
 };
+
+// Any button or link with data-nav="view" opens that view
+document.addEventListener('click', (e) => {
+    const target = e.target.closest('[data-nav]');
+    if (!target) return;
+    e.preventDefault();
+    router.navigateTo(target.dataset.nav);
+});
 
 // Initialize router
 document.addEventListener('DOMContentLoaded', () => {

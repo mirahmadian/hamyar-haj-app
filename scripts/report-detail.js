@@ -60,40 +60,42 @@ const reportDetail = {
 
     render(report, perms) {
         const esc = v => dashboard.escapeHtml(v);
+        const item = (iconName, label, value) =>
+            `<div><dt>${icon(iconName)}${label}</dt><dd>${value}</dd></div>`;
 
         const info = `
             <div class="detail-header">
                 <div>
-                    <h2>${dashboard.urgentBadge(report)}گزارش ${esc(report.id)}</h2>
-                    <p class="detail-date">ثبت: ${dashboard.formatDate(report.createdAt, true)}</p>
+                    <h2>گزارش <span class="report-code">${esc(report.id)}</span></h2>
+                    <p class="detail-date">${icon('calendar')}ثبت: ${dashboard.formatDate(report.createdAt, true)}</p>
                 </div>
-                ${dashboard.statusBadge(report.status)}
+                <div class="detail-badges">${dashboard.statusBadge(report.status)}${dashboard.urgentBadge(report)}</div>
             </div>
 
-            ${dashboard.progressSteps(report, true)}
+            <div class="detail-progress">${dashboard.progressSteps(report, true)}</div>
 
             <dl class="detail-grid">
-                <div><dt>استان</dt><dd>${esc(report.province)}</dd></div>
-                <div><dt>کاروان</dt><dd>${esc(report.caravan)}</dd></div>
-                <div><dt>منطقه</dt><dd>${esc(report.region)}</dd></div>
-                ${report.category ? `<div><dt>دسته</dt><dd>${dashboard.getCategoryLabel(report.category)}</dd></div>` : ''}
-                ${report.stage ? `<div><dt>مرحله سفر</dt><dd>${dashboard.getStageLabel(report.stage)}</dd></div>` : ''}
-                ${report.hotel ? `<div><dt>هتل</dt><dd>${dashboard.hotelLabel(report)}</dd></div>` : ''}
-                <div><dt>موضوع</dt><dd>${dashboard.getTypeLabel(report.type)}</dd></div>
-                <div><dt>ارجاع به</dt><dd>${dashboard.getDepartmentLabel(report.assignedTo)}</dd></div>
-                <div><dt>آخرین به‌روزرسانی</dt><dd>${dashboard.formatDate(report.updatedAt, true)}</dd></div>
+                ${item('map', 'استان', esc(report.province))}
+                ${item('bus', 'کاروان', esc(report.caravan))}
+                ${item('map-pin', 'منطقه', esc(report.region))}
+                ${report.category ? item('folder', 'دسته', dashboard.getCategoryLabel(report.category)) : ''}
+                ${report.stage ? item('route', 'مرحله سفر', dashboard.getStageLabel(report.stage)) : ''}
+                ${report.hotel ? item('hotel', 'هتل', dashboard.hotelLabel(report)) : ''}
+                ${item('tag', 'موضوع', dashboard.getTypeLabel(report.type))}
+                ${item('user', 'مسئول رسیدگی', dashboard.getDepartmentLabel(report.assignedTo))}
+                ${item('clock', 'آخرین به‌روزرسانی', dashboard.formatDate(report.updatedAt, true))}
             </dl>
 
             <div class="detail-block">
-                <h4>شرح گزارش</h4>
+                <h4>${icon('file-text')}شرح گزارش</h4>
                 <p class="detail-text">${esc(report.description)}</p>
             </div>
         `;
 
         const reply = !perms.manage
-            ? `<div class="reply-section">
-                   <h5>📌 پاسخ مسئول</h5>
-                   <p class="detail-text">${report.reply ? esc(report.reply) : 'هنوز پاسخی ثبت نشده است.'}</p>
+            ? `<div class="reply-section${report.reply ? '' : ' is-empty'}">
+                   <h5>${icon('message-square-text')}پاسخ مسئول</h5>
+                   <p class="detail-text">${report.reply ? esc(report.reply) : 'هنوز پاسخی ثبت نشده است؛ به محض پاسخ مسئول، اینجا نمایش داده می‌شود.'}</p>
                </div>`
             : '';
 
@@ -111,7 +113,7 @@ const reportDetail = {
 
         return `
             <form id="report-action-form" class="detail-block action-form">
-                <h4>${perms.assign ? '⚙️ مدیریت گزارش' : '✍️ پاسخ به گزارش'}</h4>
+                <h4>${perms.assign ? icon('settings') + 'مدیریت و ارجاع گزارش' : icon('pencil') + 'پاسخ به گزارش'}</h4>
                 <div class="form-grid">
                     <div class="form-group">
                         <label for="action-status">وضعیت</label>
@@ -133,7 +135,7 @@ const reportDetail = {
                     <span>بازگرداندن گزارش به هماهنگ‌کننده همکاران افتخاری (گزارش از فهرست شما خارج می‌شود)</span>
                 </label>` : ''}
                 <div class="modal-actions">
-                    <button type="submit" class="btn btn-primary">ذخیره</button>
+                    <button type="submit" class="btn btn-primary">${icon('check')}ذخیره</button>
                     <button type="button" class="btn btn-outline" data-close-modal>انصراف</button>
                 </div>
             </form>
@@ -146,7 +148,7 @@ const reportDetail = {
 
         return `
             <div class="detail-block">
-                <h4>🕓 سابقه تغییرات</h4>
+                <h4>${icon('history')}سابقه تغییرات</h4>
                 <ul class="history-list">
                     ${[...report.history].reverse().map(h => `
                         <li>

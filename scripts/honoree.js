@@ -32,7 +32,14 @@ const honoree = {
                     this.updateTypes('');
                     document.getElementById('report-hotel').dataset.auto = '';
                     this.updateHotel();
+                    this.goStep(1);
                 }, 0);
+            });
+            reportForm.addEventListener('click', (e) => {
+                const btn = e.target.closest('[data-wizard]');
+                if (!btn || btn.type === 'submit') return;
+                if (btn.dataset.wizard === 'next') this.nextStep();
+                if (btn.dataset.wizard === 'prev') this.goStep(this.step - 1);
             });
         }
 
@@ -65,6 +72,87 @@ const honoree = {
                 btn.classList.add('active');
             });
         });
+    },
+
+    // ---------- Three-step report form ----------
+
+    step: 1,
+
+    panel(n) {
+        return document.querySelector(`#report-form [data-step="${n}"]`);
+    },
+
+    // Required fields of one step; with report=true the browser shows the message
+    validateStep(n, report = false) {
+        const panel = this.panel(n);
+        if (!panel) return true;
+        const fields = [...panel.querySelectorAll('input, select, textarea')]
+            .filter(el => {
+                // Skip disabled fields and fields in a hidden group (the step itself may be hidden)
+                const hidden = el.closest('.hidden');
+                return !el.disabled && (!hidden || hidden === panel);
+            });
+        for (const el of fields) {
+            const valid = el.type === 'radio'
+                ? !el.required || !!panel.querySelector(`input[name="${el.name}"]:checked`)
+                : el.checkValidity();
+            if (!valid) {
+                if (report) {
+                    if (typeof el.reportValidity === 'function') el.reportValidity();
+                    if (typeof el.focus === 'function') el.focus();
+                }
+                return false;
+            }
+        }
+        return true;
+    },
+
+    nextStep() {
+        if (!this.validateStep(this.step, true)) {
+            auth.showToast('لطفاً موارد ستاره‌دار این گام را کامل کنید.', 'error');
+            return;
+        }
+        this.goStep(this.step + 1);
+    },
+
+    goStep(n) {
+        this.step = Math.min(3, Math.max(1, n));
+        for (let i = 1; i <= 3; i++) {
+            const panel = this.panel(i);
+            if (panel) panel.classList.toggle('hidden', i !== this.step);
+            const dot = document.querySelector(`#report-form [data-step-dot="${i}"]`);
+            if (dot) {
+                dot.classList.toggle('is-current', i === this.step);
+                dot.classList.toggle('is-done', i < this.step);
+            }
+        }
+        const form = document.getElementById('report-form');
+        form.querySelector('[data-wizard="prev"]').classList.toggle('hidden', this.step === 1);
+        form.querySelector('[data-wizard="next"]').classList.toggle('hidden', this.step === 3);
+        form.querySelector('[data-wizard="submit"]').classList.toggle('hidden', this.step !== 3);
+        if (this.step === 3) this.renderSummary();
+        const view = document.getElementById('view-honorary');
+        if (view && typeof view.scrollIntoView === 'function' && !view.classList.contains('hidden')) {
+            view.scrollIntoView({ block: 'start' });
+        }
+    },
+
+    // Chips repeating the choices of steps 1 and 2 above the description
+    renderSummary() {
+        const box = document.getElementById('report-summary');
+        if (!box) return;
+        const esc = v => dashboard.escapeHtml(v);
+        const checked = document.querySelector('#report-form input[name="category"]:checked');
+        const chip = (iconName, text, cls = '') => text ? `<span class="summary-chip${cls}">${icon(iconName)}${esc(text)}</span>` : '';
+        const hotelGroup = document.getElementById('hotel-group');
+        box.innerHTML = [
+            chip('folder', checked ? CATEGORY_LABELS[checked.value] : ''),
+            chip('route', STAGE_LABELS[document.getElementById('stage').value]),
+            chip('tag', TYPE_LABELS[document.getElementById('report-type').value]),
+            chip('map-pin', document.getElementById('region').value),
+            hotelGroup.classList.contains('hidden') ? '' : chip('hotel', document.getElementById('report-hotel').value.trim()),
+            document.getElementById('urgent').checked ? chip('siren', 'فوری', ' is-urgent') : ''
+        ].join('');
     },
 
     // Topic list depends on the chosen category
@@ -115,17 +203,18 @@ const honoree = {
         if (!card) return;
         const esc = v => dashboard.escapeHtml(v);
         const caravan = this.currentUser && this.currentUser.caravan;
+        const title = `<h3>${icon('bus')}کاروان من</h3>`;
 
         if (!caravan) {
-            card.innerHTML = `<h3>🚌 کاروان من</h3>
-                <p class="caravan-info is-warning">حساب شما هنوز به کاروانی وصل نشده است؛ با هماهنگ‌کننده همکاران افتخاری تماس بگیرید.</p>`;
+            card.innerHTML = `<div class="panel-head">${title}</div>
+                <p class="caravan-info is-warning">${icon('circle-alert')}حساب شما هنوز به کاروانی وصل نشده است؛ با هماهنگ‌کننده همکاران افتخاری تماس بگیرید.</p>`;
             return;
         }
 
         if (editing) {
             card.innerHTML = `
                 <form id="my-caravan-form">
-                    <h3>🚌 ویرایش اطلاعات کاروان ${esc(caravan.name)}</h3>
+                    <div class="panel-head"><h3>${icon('pencil')}ویرایش اطلاعات کاروان ${esc(caravan.name)}</h3></div>
                     <div class="form-grid">
                         <div class="form-group">
                             <label for="mc-manager">نام مدیر کاروان</label>
@@ -133,7 +222,7 @@ const honoree = {
                         </div>
                         <div class="form-group">
                             <label for="mc-manager-phone">شماره تماس مدیر کاروان</label>
-                            <input type="tel" id="mc-manager-phone" maxlength="20" dir="ltr" value="${esc(caravan.managerPhone)}">
+                            <input type="tel" id="mc-manager-phone" maxlength="20" dir="ltr" inputmode="tel" value="${esc(caravan.managerPhone)}">
                         </div>
                         <div class="form-group">
                             <label for="mc-hotel-makkah">هتل مکه</label>
@@ -145,8 +234,8 @@ const honoree = {
                         </div>
                     </div>
                     <p class="field-hint">این اطلاعات برای همه همکاران افتخاری این کاروان و برای مسئولین بازرسی نمایش داده می‌شود.</p>
-                    <div class="modal-actions">
-                        <button type="submit" class="btn btn-primary">ذخیره</button>
+                    <div class="modal-actions" style="margin-top: 1rem;">
+                        <button type="submit" class="btn btn-primary">${icon('check')}ذخیره</button>
                         <button type="button" class="btn btn-outline" data-action="cancel-caravan">انصراف</button>
                     </div>
                 </form>`;
@@ -156,19 +245,20 @@ const honoree = {
 
         const empty = '<span class="muted">ثبت نشده</span>';
         const phone = caravan.managerPhone
-            ? ` <a href="tel:${esc(caravan.managerPhone)}" dir="ltr">${esc(caravan.managerPhone)}</a>` : '';
+            ? `<a href="tel:${esc(caravan.managerPhone)}" dir="ltr">${icon('phone')}${esc(caravan.managerPhone)}</a>` : '';
         const missing = !caravan.managerName || !caravan.hotelMakkah || !caravan.hotelMadinah;
+        const row = (iconName, label, value) => `
+            <div class="info-row"><span class="info-icon">${icon(iconName)}</span><div><dt>${label}</dt><dd>${value}</dd></div></div>`;
         card.innerHTML = `
             <div class="my-caravan-head">
-                <h3>🚌 کاروان من</h3>
-                <button type="button" class="btn btn-outline btn-small" data-action="edit-caravan">✏️ ویرایش</button>
+                ${title}
+                <button type="button" class="btn btn-outline btn-small" data-action="edit-caravan">${icon('pencil')}ویرایش</button>
             </div>
-            <dl class="detail-grid">
-                <div><dt>کاروان</dt><dd>${esc(caravan.name)}</dd></div>
-                <div><dt>استان</dt><dd>${esc(caravan.province)}</dd></div>
-                <div><dt>مدیر کاروان</dt><dd>${caravan.managerName ? esc(caravan.managerName) : empty}${phone}</dd></div>
-                <div><dt>🕋 هتل مکه</dt><dd>${caravan.hotelMakkah ? esc(caravan.hotelMakkah) : empty}</dd></div>
-                <div><dt>🕌 هتل مدینه</dt><dd>${caravan.hotelMadinah ? esc(caravan.hotelMadinah) : empty}</dd></div>
+            <dl class="info-list">
+                ${row('bus', 'کاروان', `${esc(caravan.name)} <span class="muted">· ${esc(caravan.province)}</span>`)}
+                ${row('user', 'مدیر کاروان', (caravan.managerName ? esc(caravan.managerName) : empty) + phone)}
+                ${row('hotel', 'هتل مکه', caravan.hotelMakkah ? esc(caravan.hotelMakkah) : empty)}
+                ${row('hotel', 'هتل مدینه', caravan.hotelMadinah ? esc(caravan.hotelMadinah) : empty)}
             </dl>
             ${missing ? '<p class="field-hint">جاهای خالی را با «ویرایش» کامل کنید؛ هتل ثبت‌شده در گزارش‌های مکه و مدینه خودکار نوشته می‌شود.</p>' : ''}`;
     },
@@ -203,9 +293,9 @@ const honoree = {
         const el = document.getElementById('report-caravan-info');
         if (!el) return;
         const caravan = this.currentUser && this.currentUser.caravan;
-        el.textContent = caravan
-            ? `🚗 کاروان ${caravan.name} — استان ${caravan.province}`
-            : 'حساب شما هنوز به کاروانی وصل نشده است؛ تا وقتی هماهنگ‌کننده آن را وصل نکند نمی‌توانید گزارش ثبت کنید.';
+        el.innerHTML = icon(caravan ? 'bus' : 'circle-alert') + dashboard.escapeHtml(caravan
+            ? `گزارش برای کاروان ${caravan.name} — استان ${caravan.province}`
+            : 'حساب شما هنوز به کاروانی وصل نشده است؛ تا وقتی هماهنگ‌کننده آن را وصل نکند نمی‌توانید گزارش ثبت کنید.');
         el.classList.toggle('is-warning', !caravan);
     },
 
@@ -232,6 +322,10 @@ const honoree = {
         };
 
         if (!data.category || !data.stage || !data.type || !data.region || !data.description) {
+            // Show the first step that still has an empty field
+            for (let n = 1; n <= 3; n++) {
+                if (!this.validateStep(n)) { this.goStep(n); this.validateStep(n, true); break; }
+            }
             auth.showToast('لطفاً تمام فیلدها را پر کنید.', 'error');
             return;
         }
@@ -241,6 +335,7 @@ const honoree = {
             await api.createReport(data);
             form.reset();
             await dashboard.load();
+            dashboard.showReports('all');
             auth.showToast('گزارش شما با موفقیت ثبت شد و به مسئول مربوطه ارجاع داده شد.');
         } catch (e) {
             auth.showToast(e.message, 'error');
@@ -261,8 +356,7 @@ const honoree = {
                 email: document.getElementById('profile-email').value.trim()
             });
             auth.currentUser = user;
-            const userInfo = document.getElementById('user-info');
-            if (userInfo) userInfo.textContent = `کاربر: ${user.name}`;
+            auth.renderUser();
             auth.showToast('اطلاعات پروفایل با موفقیت ذخیره شد.');
         } catch (e) {
             auth.showToast(e.message, 'error');

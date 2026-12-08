@@ -62,12 +62,21 @@ const auth = {
             });
         });
 
-        const logoutBtn = document.getElementById('logout-btn');
-        if (logoutBtn) {
-            logoutBtn.addEventListener('click', () => {
-                this.logout();
+        // Logout buttons: top bar, menu and profile page
+        document.querySelectorAll('[data-logout]').forEach(btn => {
+            btn.addEventListener('click', () => this.logout());
+        });
+
+        // Show / hide password
+        document.querySelectorAll('[data-toggle-password]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.togglePassword);
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.classList.toggle('is-on', show);
+                btn.setAttribute('aria-label', show ? 'پنهان کردن رمز عبور' : 'نمایش رمز عبور');
             });
-        }
+        });
     },
 
     // A link like ...?invite=CODE opens the registration form with the code filled in
@@ -87,7 +96,7 @@ const auth = {
         if (code.length < 6) return;
         try {
             const { invite } = await api.checkInvite(code);
-            info.textContent = `✓ دعوت برای کاروان «${invite.caravan}» استان ${invite.province} (${GENDER_LABELS[invite.gender] || ''})`;
+            info.innerHTML = icon('circle-check') + dashboard.escapeHtml(`دعوت برای کاروان «${invite.caravan}» استان ${invite.province} (${GENDER_LABELS[invite.gender] || ''})`);
             info.classList.add('is-valid');
             const nameInput = document.getElementById('reg-name');
             if (invite.name && !nameInput.value) nameInput.value = invite.name;
@@ -100,6 +109,11 @@ const auth = {
     switchForm(which) {
         document.getElementById('login-form').classList.toggle('hidden', which !== 'login');
         document.getElementById('register-form').classList.toggle('hidden', which !== 'register');
+        const register = which === 'register';
+        document.getElementById('auth-heading').textContent = register ? 'ثبت‌نام همکار افتخاری' : 'ورود به سامانه';
+        document.getElementById('auth-sub').textContent = register
+            ? 'با کد دعوتی که دریافت کرده‌اید حساب بسازید'
+            : 'با نام کاربری و رمز عبور خود وارد شوید';
     },
 
     setBusy(form, busy) {
@@ -195,13 +209,7 @@ const auth = {
         document.getElementById('login-page').classList.add('hidden');
         document.getElementById('dashboard-page').classList.remove('hidden');
 
-        // Update user info
-        const userInfo = document.getElementById('user-info');
-        if (userInfo) {
-            const role = DEPARTMENT_LABELS[this.currentUser.type]
-                || (this.currentUser.type === 'admin' ? 'مدیر سامانه' : 'همکار افتخاری');
-            userInfo.textContent = `${this.currentUser.name} · ${role}`;
-        }
+        this.renderUser();
 
         // Update profile form
         const profileName = document.getElementById('profile-name');
@@ -227,6 +235,33 @@ const auth = {
         router.navigateTo(dashboard.homeView());
     },
 
+    roleLabel(user) {
+        return DEPARTMENT_LABELS[user.type] || (user.type === 'admin' ? 'مدیر سامانه' : 'همکار افتخاری');
+    },
+
+    // Name, role, avatar and greeting wherever they appear
+    renderUser() {
+        const user = this.currentUser;
+        if (!user) return;
+        const name = user.name || user.username || '';
+        const initial = name.trim().charAt(0) || '؟';
+        document.querySelectorAll('[data-user-name]').forEach(el => { el.textContent = name; });
+        document.querySelectorAll('[data-user-role]').forEach(el => { el.textContent = this.roleLabel(user); });
+        document.querySelectorAll('[data-user-avatar]').forEach(el => { el.textContent = initial; });
+        const username = document.getElementById('profile-username');
+        if (username) username.textContent = user.username ? '@' + user.username : '';
+
+        const hour = new Date().getHours();
+        const hello = hour < 12 ? 'صبح بخیر' : hour < 17 ? 'روز بخیر' : 'عصر بخیر';
+        const firstName = name.trim().split(/\s+/)[0] || '';
+        const today = new Date().toLocaleDateString('fa-IR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+        const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+        set('topbar-hello', `${hello}، ${name}`);
+        set('topbar-date', today);
+        set('home-greeting', `سلام ${firstName}، ${hello}`);
+        set('home-date', today);
+    },
+
     showLogin() {
         // Show login, hide dashboard
         document.getElementById('login-page').classList.remove('hidden');
@@ -238,63 +273,27 @@ const auth = {
     },
 
     showToast(message, type = 'success') {
-        // Create toast element
-        const toast = document.createElement('div');
-        toast.className = `toast toast-${type}`;
-        toast.textContent = message;
-
-        // Add styles dynamically
-        toast.style.cssText = `
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 16px 24px;
-            background: ${type === 'success' ? '#48bb78' : '#f56565'};
-            color: white;
-            border-radius: 8px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            z-index: 1000;
-            animation: slideIn 0.3s ease;
-        `;
-
-        // Add animation style if not exists
-        if (!document.getElementById('toast-animations')) {
-            const style = document.createElement('style');
-            style.id = 'toast-animations';
-            style.textContent = `
-                @keyframes slideIn {
-                    from {
-                        transform: translateX(100%);
-                        opacity: 0;
-                    }
-                    to {
-                        transform: translateX(0);
-                        opacity: 1;
-                    }
-                }
-                @keyframes slideOut {
-                    from {
-                        transform: translateX(0);
-                        opacity: 1;
-                    }
-                    to {
-                        transform: translateX(100%);
-                        opacity: 0;
-                    }
-                }
-            `;
-            document.head.appendChild(style);
+        let region = document.getElementById('toast-region');
+        if (!region) {
+            region = document.createElement('div');
+            region.id = 'toast-region';
+            region.className = 'toast-region';
+            document.body.appendChild(region);
         }
 
-        document.body.appendChild(toast);
+        const toast = document.createElement('div');
+        toast.className = `toast toast-${type}`;
+        toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+        toast.innerHTML = icon(type === 'error' ? 'circle-alert' : 'circle-check');
+        const text = document.createElement('span');
+        text.textContent = message;
+        toast.appendChild(text);
+        region.appendChild(toast);
 
-        // Remove toast after 3 seconds
         setTimeout(() => {
-            toast.style.animation = 'slideOut 0.3s ease';
-            setTimeout(() => {
-                document.body.removeChild(toast);
-            }, 300);
-        }, 3000);
+            toast.classList.add('is-leaving');
+            setTimeout(() => toast.remove(), 250);
+        }, type === 'error' ? 4500 : 3000);
     }
 };
 

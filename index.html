@@ -2,134 +2,256 @@
 <html lang="fa" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>سامانه همکاران افتخاری حج</title>
     <meta name="claude:search" content="سامانه همکاران افتخاری حج، مدیریت بازرسی بعثه مقام معظم رهبری: سامانه وب فارسی برای ثبت و پیگیری گزارش‌های همکاران افتخاری حج و پاسخ‌گویی مسئولین بخش‌ها. کاربر وارد می‌شود، گزارش ثبت می‌کند، وضعیت گزارش‌ها را در داشبورد می‌بیند و مدیر گزارش‌ها را ارجاع می‌دهد. داشبورد راست‌به‌چپ با کارت‌های آمار، جدول گزارش‌ها و پنجره جزئیات.">
     <script>try{localStorage.setItem('_t','1');localStorage.removeItem('_t')}catch(e){var _m={};Object.defineProperty(window,'localStorage',{value:{getItem:function(k){return k in _m?_m[k]:null},setItem:function(k,v){_m[k]=String(v)},removeItem:function(k){delete _m[k]},clear:function(){_m={}}}})}</script>
     <link rel="icon" type="image/png" href="public/images/favicon.png">
     <link rel="apple-touch-icon" href="public/images/apple-touch-icon.png">
-    <meta name="theme-color" content="#14502e">
+    <meta name="theme-color" content="#173B35">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="public/styles/main.css">
-    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
+    <!-- Lucide icons (ISC license), used as <svg><use href="#i-name"></use></svg> -->
+    <svg class="icon-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <symbol id="i-layout-dashboard" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+        <symbol id="i-house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+        <symbol id="i-file-plus" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M9 15h6"/><path d="M12 18v-6"/></symbol>
+        <symbol id="i-files" viewBox="0 0 24 24"><path d="M15 2h-4a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8"/><path d="M16.706 2.706A2.4 2.4 0 0 0 15 2v5a1 1 0 0 0 1 1h5a2.4 2.4 0 0 0-.706-1.706z"/><path d="M5 7a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h8a2 2 0 0 0 1.732-1"/></symbol>
+        <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11"/></symbol>
+        <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
+        <symbol id="i-file-spreadsheet" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M8 13h2"/><path d="M14 13h2"/><path d="M8 17h2"/><path d="M14 17h2"/></symbol>
+        <symbol id="i-book-open" viewBox="0 0 24 24"><path d="M12 5v16"/><path d="M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z"/></symbol>
+        <symbol id="i-circle-user" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></symbol>
+        <symbol id="i-log-out" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+        <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+        <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></symbol>
+        <symbol id="i-bus" viewBox="0 0 24 24"><path d="M8 6v6"/><path d="M15 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2s-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></symbol>
+        <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+        <symbol id="i-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+        <symbol id="i-route" viewBox="0 0 24 24"><path d="M9 5h8.5a1 1 0 0 1 0 7h-11a1 1 0 0 0 0 7H15"/><circle cx="18" cy="19" r="3"/><circle cx="6" cy="5" r="3"/></symbol>
+        <symbol id="i-hotel" viewBox="0 0 24 24"><path d="M10 22v-6.57"/><path d="M12 11h.01"/><path d="M12 7h.01"/><path d="M14 15.43V22"/><path d="M15 16a5 5 0 0 0-6 0"/><path d="M16 11h.01"/><path d="M16 7h.01"/><path d="M8 11h.01"/><path d="M8 7h.01"/><rect x="4" y="2" width="16" height="20" rx="2"/></symbol>
+        <symbol id="i-tag" viewBox="0 0 24 24"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+        <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+        <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/></symbol>
+        <symbol id="i-message-square-text" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/><path d="M7 11h10"/><path d="M7 15h6"/><path d="M7 7h8"/></symbol>
+        <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-circle-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></symbol>
+        <symbol id="i-hourglass" viewBox="0 0 24 24"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></symbol>
+        <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384"/></symbol>
+        <symbol id="i-shield-check" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+        <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+        <symbol id="i-sliders-horizontal" viewBox="0 0 24 24"><path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/></symbol>
+        <symbol id="i-clipboard-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+        <symbol id="i-plane" viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2"/></symbol>
+        <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol>
+        <symbol id="i-settings" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></symbol>
+        <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+        <symbol id="i-chart-column" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+        <symbol id="i-user-plus" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" x2="19" y1="8" y2="14"/><line x1="22" x2="16" y1="11" y2="11"/></symbol>
+        <symbol id="i-key-round" viewBox="0 0 24 24"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/></symbol>
+        <symbol id="i-send" viewBox="0 0 24 24"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z"/><path d="M20.7 3.3 9.34 14.66"/></symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+        <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+        <symbol id="i-circle-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></symbol>
+        <symbol id="i-map" viewBox="0 0 24 24"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></symbol>
+        <symbol id="i-ellipsis" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></symbol>
+        <symbol id="i-siren" viewBox="0 0 24 24"><path d="M7 18v-6a5 5 0 1 1 10 0v6"/><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z"/><path d="M21 12h1"/><path d="M18.5 4.5 18 5"/><path d="M2 12h1"/><path d="M12 2v1"/><path d="m4.929 4.929.707.707"/><path d="M12 12v6"/></symbol>
+        <symbol id="i-list-checks" viewBox="0 0 24 24"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
+    </svg>
+
     <!-- Login Page -->
-    <div id="login-page" class="page">
-        <div class="login-container">
-            <div class="login-header">
-                <img class="login-logo" src="public/images/logo.png" alt="نشان بعثه مقام معظم رهبری" width="112" height="112">
+    <div id="login-page" class="page login-page">
+        <div class="login-shell">
+            <section class="login-aside">
+                <img class="login-logo" src="public/images/logo.png" alt="نشان بعثه مقام معظم رهبری" width="96" height="96">
                 <h1>سامانه همکاران افتخاری حج</h1>
-                <p>مدیریت بازرسی بعثه مقام معظم رهبری</p>
-                <p id="login-badge" class="login-badge hidden">🔐 <span id="login-title">ورود به پنل مدیریت</span></p>
-            </div>
+                <p class="login-org">مدیریت بازرسی بعثه مقام معظم رهبری</p>
+                <ul class="login-features">
+                    <li><svg class="icon"><use href="#i-file-plus"></use></svg><span>ثبت گزارش در سه گام ساده، از ثبت‌نام در کاروان تا بازگشت</span></li>
+                    <li><svg class="icon"><use href="#i-route"></use></svg><span>ارجاع مستقیم گزارش به مسئول همان حوزه</span></li>
+                    <li><svg class="icon"><use href="#i-list-checks"></use></svg><span>پیگیری وضعیت و دیدن پاسخ مسئولین</span></li>
+                </ul>
+            </section>
 
-            <form id="login-form" class="login-form">
-                <div class="form-group">
-                    <label for="username">نام کاربری</label>
-                    <input type="text" id="username" name="username" dir="ltr" autocomplete="username" required placeholder="نام کاربری خود را وارد کنید">
-                </div>
+            <section class="login-main">
+                <div class="login-card">
+                    <div class="login-card-head">
+                        <p id="login-badge" class="login-badge hidden"><svg class="icon"><use href="#i-shield-check"></use></svg><span id="login-title">ورود به پنل مدیریت</span></p>
+                        <h2 id="auth-heading">ورود به سامانه</h2>
+                        <p id="auth-sub">با نام کاربری و رمز عبور خود وارد شوید</p>
+                    </div>
 
-                <div class="form-group">
-                    <label for="password">رمز عبور</label>
-                    <input type="password" id="password" name="password" autocomplete="current-password" required placeholder="رمز عبور خود را وارد کنید">
-                </div>
+                    <form id="login-form" class="login-form">
+                        <div class="form-group">
+                            <label for="username">نام کاربری</label>
+                            <div class="input-icon">
+                                <svg class="icon"><use href="#i-user"></use></svg>
+                                <input type="text" id="username" name="username" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="username">
+                            </div>
+                        </div>
 
-                <button type="submit" class="btn btn-primary">ورود به سامانه</button>
-                <p class="auth-switch">کد دعوت همکار افتخاری دارید؟ <a href="#" data-auth-switch="register">ثبت‌نام کنید</a></p>
-            </form>
+                        <div class="form-group">
+                            <label for="password">رمز عبور</label>
+                            <div class="input-icon">
+                                <svg class="icon"><use href="#i-lock"></use></svg>
+                                <input type="password" id="password" name="password" dir="ltr" autocomplete="current-password" required placeholder="••••••">
+                                <button type="button" class="input-action" data-toggle-password="password" aria-label="نمایش رمز عبور"><svg class="icon"><use href="#i-eye"></use></svg></button>
+                            </div>
+                        </div>
 
-            <form id="register-form" class="login-form hidden">
-                <p class="register-note">ثبت‌نام فقط برای همکاران افتخاری منتخب است. کد دعوت را از هماهنگ‌کننده همکاران افتخاری دریافت می‌کنید.</p>
-                <div class="form-group">
-                    <label for="reg-invite">کد دعوت</label>
-                    <input type="text" id="reg-invite" required maxlength="20" dir="ltr" autocomplete="off" spellcheck="false" placeholder="مثلاً K7MZ2QRA">
-                    <p id="reg-invite-info" class="invite-info" aria-live="polite"></p>
-                </div>
-                <div class="form-group">
-                    <label for="reg-name">نام و نام خانوادگی</label>
-                    <input type="text" id="reg-name" required maxlength="80" autocomplete="name">
-                </div>
-                <div class="form-group">
-                    <label for="reg-phone">شماره همراه</label>
-                    <input type="tel" id="reg-phone" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰">
-                </div>
-                <div class="form-group">
-                    <label for="reg-username">نام کاربری (حروف انگلیسی یا عدد)</label>
-                    <input type="text" id="reg-username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]{3,50}" dir="ltr" autocomplete="username">
-                </div>
-                <div class="form-group">
-                    <label for="reg-password">رمز عبور (حداقل ۶ نویسه)</label>
-                    <input type="password" id="reg-password" required minlength="6" autocomplete="new-password">
-                </div>
-                <div class="form-group">
-                    <label for="reg-password2">تکرار رمز عبور</label>
-                    <input type="password" id="reg-password2" required minlength="6" autocomplete="new-password">
-                </div>
-                <button type="submit" class="btn btn-primary">ثبت‌نام همکار افتخاری</button>
-                <p class="auth-switch">حساب دارید؟ <a href="#" data-auth-switch="login">ورود</a></p>
-            </form>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">ورود به سامانه <svg class="icon"><use href="#i-arrow-left"></use></svg></button>
+                        <p class="auth-switch">کد دعوت همکار افتخاری دارید؟ <a href="#" data-auth-switch="register">ثبت‌نام کنید</a></p>
+                    </form>
 
-            <div class="login-info">
-                <p>هماهنگ‌کننده، مسئولین و مدیر با نام کاربری و رمزی که از مدیر سامانه گرفته‌اند وارد شوند.</p>
-            </div>
+                    <form id="register-form" class="login-form hidden">
+                        <p class="register-note"><svg class="icon"><use href="#i-info"></use></svg><span>ثبت‌نام فقط برای همکاران افتخاری منتخب است. کد دعوت را از هماهنگ‌کننده همکاران افتخاری دریافت می‌کنید.</span></p>
+                        <div class="form-group">
+                            <label for="reg-invite">کد دعوت</label>
+                            <div class="input-icon">
+                                <svg class="icon"><use href="#i-key-round"></use></svg>
+                                <input type="text" id="reg-invite" required maxlength="20" dir="ltr" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7MZ2QRA">
+                            </div>
+                            <p id="reg-invite-info" class="invite-info" aria-live="polite"></p>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-name">نام و نام خانوادگی</label>
+                            <input type="text" id="reg-name" required maxlength="80" autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-phone">شماره همراه</label>
+                            <input type="tel" id="reg-phone" maxlength="20" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-username">نام کاربری <small>(حروف انگلیسی یا عدد)</small></label>
+                            <input type="text" id="reg-username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]{3,50}" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false">
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password">رمز عبور <small>(حداقل ۶ نویسه)</small></label>
+                            <div class="input-icon">
+                                <svg class="icon"><use href="#i-lock"></use></svg>
+                                <input type="password" id="reg-password" required minlength="6" dir="ltr" autocomplete="new-password">
+                                <button type="button" class="input-action" data-toggle-password="reg-password" aria-label="نمایش رمز عبور"><svg class="icon"><use href="#i-eye"></use></svg></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="reg-password2">تکرار رمز عبور</label>
+                            <input type="password" id="reg-password2" required minlength="6" dir="ltr" autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">ثبت‌نام همکار افتخاری</button>
+                        <p class="auth-switch">حساب دارید؟ <a href="#" data-auth-switch="login">ورود</a></p>
+                    </form>
+
+                    <div class="login-info">
+                        <svg class="icon"><use href="#i-info"></use></svg>
+                        <p>هماهنگ‌کننده، مسئولین و مدیر با نام کاربری و رمزی که از مدیر سامانه گرفته‌اند وارد شوند.</p>
+                    </div>
+                </div>
+            </section>
         </div>
     </div>
 
     <!-- Dashboard Page -->
-    <div id="dashboard-page" class="page hidden">
-        <header class="header">
-            <div class="header-left">
-                <button class="hamburger" id="hamburger" type="button" aria-label="منو">
-                    <span id="hamburger-icon">☰</span>
-                </button>
-                <div class="brand">
-                    <img class="brand-logo" src="public/images/logo.png" alt="" width="44" height="44">
-                    <div class="brand-text">
-                        <h1>سامانه همکاران افتخاری حج</h1>
-                        <p>مدیریت بازرسی بعثه مقام معظم رهبری</p>
-                    </div>
+    <div id="dashboard-page" class="page app hidden">
+        <!-- Sidebar on desktop, slide-in menu on phones -->
+        <aside class="sidebar" id="sidebar" aria-label="منوی اصلی">
+            <div class="sidebar-brand">
+                <img class="brand-logo" src="public/images/logo.png" alt="" width="44" height="44">
+                <div class="brand-text">
+                    <h1>سامانه همکاران افتخاری حج</h1>
+                    <p>مدیریت بازرسی بعثه مقام معظم رهبری</p>
+                </div>
+                <button type="button" class="icon-btn sidebar-close" data-menu-close aria-label="بستن منو"><svg class="icon"><use href="#i-x"></use></svg></button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <h3>پنل اصلی</h3>
+                    <a href="#" class="nav-link hidden" data-view="admin" data-roles="manager"><svg class="icon"><use href="#i-layout-dashboard"></use></svg><span class="nav-label">داشبورد مدیریتی</span></a>
+                    <a href="#" class="nav-link active" data-view="home" data-roles="honorary officer"><svg class="icon"><use href="#i-house"></use></svg><span class="nav-label">داشبورد</span></a>
+                    <a href="#" class="nav-link" data-view="honorary" data-roles="honorary"><svg class="icon"><use href="#i-file-plus"></use></svg><span class="nav-label">ثبت گزارش</span></a>
+                    <a href="#" class="nav-link" data-view="reports"><svg class="icon"><use href="#i-files"></use></svg><span class="nav-label" id="nav-reports">گزارش‌ها</span><span class="nav-count hidden" id="nav-reports-count"></span></a>
+                    <a href="#" class="nav-link hidden" data-view="team" data-roles="manager"><svg class="icon"><use href="#i-users"></use></svg><span class="nav-label">کاروان‌ها و همکاران</span></a>
+                    <a href="#" class="nav-link hidden" data-view="import" data-roles="manager"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg><span class="nav-label">ورود همکاران از اکسل</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <h3>اطلاع‌رسانی</h3>
+                    <a href="#" class="nav-link" data-view="education"><svg class="icon"><use href="#i-book-open"></use></svg><span class="nav-label">آموزش و سوالات متداول</span></a>
+                </div>
+
+                <div class="nav-section">
+                    <h3>حساب کاربری</h3>
+                    <a href="#" class="nav-link" data-view="profile"><svg class="icon"><use href="#i-settings"></use></svg><span class="nav-label">پروفایل و تنظیمات</span></a>
+                </div>
+            </nav>
+
+            <div class="sidebar-user">
+                <span class="avatar" data-user-avatar></span>
+                <div class="sidebar-user-text">
+                    <strong data-user-name></strong>
+                    <small data-user-role></small>
+                </div>
+                <button type="button" class="icon-btn" data-logout aria-label="خروج" title="خروج"><svg class="icon"><use href="#i-log-out"></use></svg></button>
+            </div>
+        </aside>
+        <div class="sidebar-backdrop" data-menu-close></div>
+
+        <header class="topbar">
+            <div class="topbar-brand">
+                <img class="brand-logo" src="public/images/logo.png" alt="" width="36" height="36">
+                <div class="brand-text">
+                    <strong>همکاران افتخاری حج</strong>
+                    <small>بازرسی بعثه مقام معظم رهبری</small>
                 </div>
             </div>
-            <div class="header-right">
-                <span class="user-info" id="user-info">کاربر: -</span>
-                <button id="logout-btn" class="btn btn-outline">خروج</button>
+            <div class="topbar-greeting">
+                <strong id="topbar-hello">سلام</strong>
+                <small id="topbar-date"></small>
+            </div>
+            <div class="topbar-actions">
+                <button type="button" class="icon-btn bell-btn hidden" id="bell-btn" data-roles="honorary" data-nav="reports" aria-label="پاسخ‌ها و وضعیت‌های تازه">
+                    <svg class="icon"><use href="#i-bell"></use></svg>
+                    <span class="bell-count hidden" id="bell-count"></span>
+                </button>
+                <button type="button" class="user-chip" data-nav="profile" aria-label="پروفایل">
+                    <span class="avatar" data-user-avatar></span>
+                    <span class="user-chip-text"><strong data-user-name></strong><small data-user-role></small></span>
+                </button>
+                <button type="button" id="logout-btn" class="icon-btn" data-logout aria-label="خروج" title="خروج"><svg class="icon"><use href="#i-log-out"></use></svg></button>
             </div>
         </header>
-
-        <nav class="sidebar">
-            <div class="nav-section">
-                <h3>پنل اصلی</h3>
-                <a href="#" class="nav-link hidden" data-view="admin" data-roles="manager">📊 داشبورد مدیریتی</a>
-                <a href="#" class="nav-link active" data-view="home" data-roles="honorary officer">🏠 داشبورد</a>
-                <a href="#" class="nav-link" data-view="honorary" data-roles="honorary">📋 ثبت گزارش</a>
-                <a href="#" class="nav-link" data-view="reports" id="nav-reports">📰 گزارش‌ها</a>
-                <a href="#" class="nav-link hidden" data-view="team" data-roles="manager">👥 کاروان‌ها و همکاران</a>
-                <a href="#" class="nav-link hidden" data-view="import" data-roles="manager">📥 ورود همکاران از اکسل</a>
-            </div>
-
-            <div class="nav-section">
-                <h3>اطلاع‌رسانی</h3>
-                <a href="#" class="nav-link" data-view="education">📚 آموزش و سوالات متداول</a>
-            </div>
-
-            <div class="nav-section user-section">
-                <h3>حساب کاربری</h3>
-                <a href="#" class="nav-link" data-view="profile">👤 تنظیمات</a>
-            </div>
-        </nav>
 
         <main class="main-content">
             <!-- Management dashboard (admin & coordinator) -->
             <section id="view-admin" class="view hidden">
-                <div class="admin-hero">
-                    <div>
-                        <h2>📊 داشبورد مدیریتی</h2>
-                        <p>نمای کلی گزارش‌ها، مسئولین و پوشش کاروان‌ها · <span id="admin-today"></span></p>
+                <div class="hero hero-admin">
+                    <div class="hero-text">
+                        <p class="hero-eyebrow" id="admin-today"></p>
+                        <h2>داشبورد مدیریتی</h2>
+                        <p>نمای کلی گزارش‌ها، مسئولین و پوشش کاروان‌ها</p>
                     </div>
-                    <div class="admin-hero-actions">
-                        <button type="button" class="btn btn-light" data-go="import">📥 ورود از اکسل</button>
-                        <button type="button" class="btn btn-light" data-go="team">➕ کاروان و دعوت</button>
-                        <button type="button" class="btn btn-light" id="admin-refresh">🔄 به‌روزرسانی</button>
+                    <div class="hero-actions">
+                        <button type="button" class="btn btn-light" data-go="import"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg>ورود از اکسل</button>
+                        <button type="button" class="btn btn-light" data-go="team"><svg class="icon"><use href="#i-user-plus"></use></svg>کاروان و دعوت</button>
+                        <button type="button" class="btn btn-light btn-icon-only" id="admin-refresh" aria-label="به‌روزرسانی" title="به‌روزرسانی"><svg class="icon"><use href="#i-refresh-cw"></use></svg></button>
                     </div>
                 </div>
 
@@ -137,18 +259,18 @@
 
                 <div class="admin-grid">
                     <div class="panel-card span-2">
-                        <h3>روند ثبت گزارش در ۱۴ روز اخیر</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-chart-column"></use></svg>روند ثبت گزارش در ۱۴ روز اخیر</h3></div>
                         <div id="admin-trend"></div>
                     </div>
-                    <div class="panel-card">
-                        <h3>🚨 فوری‌های بی‌پاسخ</h3>
+                    <div class="panel-card panel-urgent">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-siren"></use></svg>فوری‌های بی‌پاسخ</h3></div>
                         <div id="admin-urgent" class="urgent-list"></div>
                     </div>
 
                     <div class="panel-card span-2">
-                        <h3>عملکرد مسئولین</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-users"></use></svg>عملکرد مسئولین</h3></div>
                         <div class="table-wrapper">
-                            <table class="summary-table">
+                            <table class="summary-table table-cards table-compact">
                                 <thead>
                                     <tr><th>مسئول</th><th>باز</th><th>فوری باز</th><th>پاسخ‌داده</th><th>میانگین زمان پاسخ</th><th>مجموع</th></tr>
                                 </thead>
@@ -157,82 +279,76 @@
                         </div>
                     </div>
                     <div class="panel-card">
-                        <h3>پوشش کاروان‌ها</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-bus"></use></svg>پوشش کاروان‌ها</h3></div>
                         <div id="admin-coverage"></div>
                     </div>
 
                     <div class="panel-card">
-                        <h3>دسته گزارش‌ها</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-folder"></use></svg>دسته گزارش‌ها</h3></div>
                         <div id="admin-by-category" class="bar-chart"></div>
                     </div>
                     <div class="panel-card">
-                        <h3>مرحله سفر</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-route"></use></svg>مرحله سفر</h3></div>
                         <div id="admin-by-stage" class="bar-chart"></div>
                     </div>
                     <div class="panel-card">
-                        <h3>موضوع‌های پرتکرار</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-tag"></use></svg>موضوع‌های پرتکرار</h3></div>
                         <div id="admin-by-type" class="bar-chart"></div>
                     </div>
                     <div class="panel-card span-2">
-                        <h3>🏨 هتل‌ها با بیشترین گزارش</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-hotel"></use></svg>هتل‌ها با بیشترین گزارش</h3></div>
                         <div id="admin-by-hotel" class="bar-chart"></div>
                     </div>
                     <div class="panel-card">
-                        <h3>استان‌ها با بیشترین گزارش</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-map"></use></svg>استان‌ها با بیشترین گزارش</h3></div>
                         <div id="admin-by-province" class="bar-chart"></div>
                     </div>
                 </div>
             </section>
 
-            <!-- Home/Dashboard View -->
+            <!-- Home: honorary staff and officers -->
             <section id="view-home" class="view active">
-                <div class="welcome-section">
-                    <h2>به سامانه همکاران افتخاری حج خوش آمدید</h2>
-                    <p>مدیریت بازرسی بعثه مقام معظم رهبری؛ گزارش شما مستقیم به مسئول مربوط می‌رسد</p>
+                <div class="hero">
+                    <div class="hero-text">
+                        <p class="hero-eyebrow" id="home-date"></p>
+                        <h2 id="home-greeting">خوش آمدید</h2>
+                        <p id="home-sub">گزارش شما مستقیم به مسئول مربوط می‌رسد</p>
+                    </div>
+                    <div class="hero-actions">
+                        <button type="button" class="btn btn-accent btn-lg" data-nav="honorary" data-roles="honorary"><svg class="icon"><use href="#i-file-plus"></use></svg>ثبت گزارش جدید</button>
+                        <button type="button" class="btn btn-accent btn-lg hidden" data-nav="reports" data-roles="officer"><svg class="icon"><use href="#i-inbox"></use></svg>گزارش‌های ارجاعی</button>
+                    </div>
                 </div>
 
                 <div id="honorary-updates" class="updates-banner hidden" role="status"></div>
 
-                <div id="my-caravan" class="panel-card my-caravan hidden" data-roles="honorary"></div>
+                <button type="button" id="home-urgent" class="alert-strip hidden" data-filter-urgent></button>
 
                 <div class="stats-grid">
-                    <div class="stat-card">
-                        <div class="stat-icon">📝</div>
-                        <div class="stat-content">
-                            <h3>کل گزارش‌ها</h3>
-                            <p class="stat-value" id="total-reports">0</p>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon">⏳</div>
-                        <div class="stat-content">
-                            <h3>باز (بدون پاسخ)</h3>
-                            <p class="stat-value" id="pending-reports">0</p>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon">✅</div>
-                        <div class="stat-content">
-                            <h3>پاسخ داده شد</h3>
-                            <p class="stat-value" id="answered-reports">0</p>
-                        </div>
-                    </div>
-
-                    <div class="stat-card">
-                        <div class="stat-icon">🚪</div>
-                        <div class="stat-content">
-                            <h3>کاروان‌ها</h3>
-                            <p class="stat-value" id="caravan-count">0</p>
-                        </div>
-                    </div>
+                    <button type="button" class="stat-card" data-filter-status="all">
+                        <span class="stat-icon tone-neutral"><svg class="icon"><use href="#i-files"></use></svg></span>
+                        <span class="stat-content"><span class="stat-label">کل گزارش‌ها</span><span class="stat-value" id="total-reports">۰</span></span>
+                    </button>
+                    <button type="button" class="stat-card" data-filter-status="pending">
+                        <span class="stat-icon tone-pending"><svg class="icon"><use href="#i-hourglass"></use></svg></span>
+                        <span class="stat-content"><span class="stat-label">جدید</span><span class="stat-value" id="pending-reports">۰</span></span>
+                    </button>
+                    <button type="button" class="stat-card" data-filter-status="in_review">
+                        <span class="stat-icon tone-review"><svg class="icon"><use href="#i-search"></use></svg></span>
+                        <span class="stat-content"><span class="stat-label">در حال بررسی</span><span class="stat-value" id="review-reports">۰</span></span>
+                    </button>
+                    <button type="button" class="stat-card" data-filter-status="answered">
+                        <span class="stat-icon tone-answered"><svg class="icon"><use href="#i-circle-check"></use></svg></span>
+                        <span class="stat-content"><span class="stat-label">پاسخ داده‌شده</span><span class="stat-value" id="answered-reports">۰</span></span>
+                    </button>
                 </div>
 
-                <div class="recent-activity hidden" data-roles="manager">
-                    <h3>وضعیت گزارش‌ها به تفکیک مسئول</h3>
+                <div id="my-caravan" class="panel-card my-caravan hidden" data-roles="honorary"></div>
+
+                <div class="panel-card hidden" data-roles="manager">
+                    <div class="panel-head"><h3>وضعیت گزارش‌ها به تفکیک مسئول</h3></div>
                     <div class="table-wrapper">
-                        <table class="summary-table">
+                        <table class="summary-table table-cards table-compact">
                             <thead>
                                 <tr>
                                     <th>مسئول</th>
@@ -247,52 +363,67 @@
                     </div>
                 </div>
 
-                <div class="recent-activity">
-                    <h3>فعالیت‌های اخیر</h3>
+                <div class="panel-card">
+                    <div class="panel-head">
+                        <h3><svg class="icon"><use href="#i-clock"></use></svg>آخرین گزارش‌ها</h3>
+                        <a href="#" class="btn-link" data-nav="reports">همه <svg class="icon"><use href="#i-chevron-left"></use></svg></a>
+                    </div>
                     <div class="activity-list" id="activity-list">
                         <p class="no-activity">هنوز فعالیتی ثبت نشده است</p>
                     </div>
                 </div>
             </section>
 
-            <!-- Honorary Panel - Report Form -->
+            <!-- Honorary Panel - Report Form (three steps) -->
             <section id="view-honorary" class="view hidden">
                 <div class="view-header">
-                    <h2>📋 ثبت گزارش جدید</h2>
-                    <p>مشکل، مسئله یا سؤال خود را ثبت کنید</p>
+                    <h2><svg class="icon"><use href="#i-file-plus"></use></svg>ثبت گزارش جدید</h2>
+                    <p>مشکل، مسئله یا سؤال خود را در سه گام ثبت کنید</p>
                 </div>
 
-                <form id="report-form" class="report-form">
+                <form id="report-form" class="report-form" novalidate>
                     <p id="report-caravan-info" class="caravan-info"></p>
 
-                    <fieldset class="form-group category-group">
-                        <legend>دسته گزارش *</legend>
-                        <div class="category-options">
-                            <label class="category-option">
-                                <input type="radio" name="category" value="process" required>
-                                <span><strong>تخلف یا ایراد فرآیندی</strong><small>مثل گرفتن وجه نقد، کم بودن جلسات، حاضر نشدن مدیر کاروان</small></span>
-                            </label>
-                            <label class="category-option">
-                                <input type="radio" name="category" value="trip">
-                                <span><strong>مشکل سفر</strong><small>مثل پرواز، غذا، اسکان، جابه‌جایی، حادثه</small></span>
-                            </label>
-                        </div>
-                        <p id="category-hint" class="field-hint"></p>
-                    </fieldset>
+                    <ol class="wizard-steps" aria-label="گام‌های ثبت گزارش">
+                        <li class="is-current" data-step-dot="1"><span class="wizard-dot">۱</span><span>نوع گزارش</span></li>
+                        <li data-step-dot="2"><span class="wizard-dot">۲</span><span>جزئیات</span></li>
+                        <li data-step-dot="3"><span class="wizard-dot">۳</span><span>شرح و ارسال</span></li>
+                    </ol>
 
-                    <div class="form-grid">
-                        <div class="form-group">
-                            <label for="stage">مرحله سفر *</label>
-                            <select id="stage" name="stage" required></select>
-                        </div>
+                    <div class="wizard-panel" data-step="1">
+                        <fieldset class="form-group category-group">
+                            <legend>دسته گزارش <span class="req">*</span></legend>
+                            <div class="category-options">
+                                <label class="category-option">
+                                    <input type="radio" name="category" value="process" required>
+                                    <span class="category-icon"><svg class="icon"><use href="#i-clipboard-list"></use></svg></span>
+                                    <span class="category-text"><strong>تخلف یا ایراد فرآیندی</strong><small>مثل گرفتن وجه نقد، کم بودن جلسات، حاضر نشدن مدیر کاروان</small></span>
+                                </label>
+                                <label class="category-option">
+                                    <input type="radio" name="category" value="trip">
+                                    <span class="category-icon"><svg class="icon"><use href="#i-plane"></use></svg></span>
+                                    <span class="category-text"><strong>مشکل سفر</strong><small>مثل پرواز، غذا، اسکان، جابه‌جایی، حادثه</small></span>
+                                </label>
+                            </div>
+                            <p id="category-hint" class="field-hint"></p>
+                        </fieldset>
 
-                        <div class="form-group">
-                            <label for="report-type">موضوع *</label>
-                            <select id="report-type" name="report-type" required disabled></select>
-                        </div>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="stage">مرحله سفر <span class="req">*</span></label>
+                                <select id="stage" name="stage" required></select>
+                            </div>
 
+                            <div class="form-group">
+                                <label for="report-type">موضوع <span class="req">*</span></label>
+                                <select id="report-type" name="report-type" required disabled></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="wizard-panel hidden" data-step="2">
                         <div class="form-group">
-                            <label for="region">منطقه *</label>
+                            <label for="region">منطقه <span class="req">*</span></label>
                             <select id="region" name="region" required>
                                 <option value="">انتخاب کنید</option>
                                 <option value="تهران">تهران</option>
@@ -302,41 +433,61 @@
                                 <option value="چند ایران">چند ایران</option>
                             </select>
                         </div>
+
+                        <div id="hotel-group" class="form-group hidden">
+                            <label for="report-hotel" id="report-hotel-label">هتل محل اقامت</label>
+                            <input type="text" id="report-hotel" name="report-hotel" maxlength="100" list="report-hotel-list" placeholder="نام هتل">
+                            <datalist id="report-hotel-list"></datalist>
+                            <p id="report-hotel-hint" class="field-hint"></p>
+                        </div>
+
+                        <label class="urgent-option">
+                            <input type="checkbox" id="urgent" name="urgent">
+                            <span class="category-icon"><svg class="icon"><use href="#i-siren"></use></svg></span>
+                            <span class="category-text"><strong>فوری است</strong><small>فقط برای اتفاقی که باید همین حالا دیده شود؛ مثل حادثه، خطر برای زائران یا مشکلی که با تأخیر جبران‌ناپذیر می‌شود</small></span>
+                            <span class="switch" aria-hidden="true"></span>
+                        </label>
                     </div>
 
-                    <div id="hotel-group" class="form-group hidden">
-                        <label for="report-hotel" id="report-hotel-label">هتل محل اقامت</label>
-                        <input type="text" id="report-hotel" name="report-hotel" maxlength="100" list="report-hotel-list" placeholder="نام هتل">
-                        <datalist id="report-hotel-list"></datalist>
-                        <p id="report-hotel-hint" class="field-hint"></p>
+                    <div class="wizard-panel hidden" data-step="3">
+                        <div id="report-summary" class="report-summary"></div>
+
+                        <div class="form-group">
+                            <label for="description">توضیحات <span class="req">*</span></label>
+                            <textarea id="description" name="description" rows="6" required placeholder="شرح کامل مشکل یا مسئله را بنویسید: چه شد، کجا، چه زمانی و چه کسانی درگیر بودند..."></textarea>
+                        </div>
+
+                        <p class="privacy-note"><svg class="icon"><use href="#i-shield-check"></use></svg><span>لطفاً مسائل شخصی را اینجا مطرح نکنید؛ این سامانه برای گزارش مشکلات کاروان و فرآیندهاست تا سریع پیگیری شوند.</span></p>
                     </div>
 
-                    <label class="urgent-option">
-                        <input type="checkbox" id="urgent" name="urgent">
-                        <span><strong>🚨 فوری است</strong><small>فقط برای اتفاقی که باید همین حالا دیده شود؛ مثل حادثه، خطر برای زائران یا مشکلی که با تأخیر جبران‌ناپذیر می‌شود</small></span>
-                    </label>
-
-                    <div class="form-group">
-                        <label for="description">توضیحات *</label>
-                        <textarea id="description" name="description" rows="5" required placeholder="شرح کامل مشکل یا مسئله خود را بنویسید..."></textarea>
+                    <div class="wizard-actions">
+                        <button type="button" class="btn btn-ghost hidden" data-wizard="prev"><svg class="icon"><use href="#i-arrow-right"></use></svg>قبلی</button>
+                        <button type="button" class="btn btn-primary" data-wizard="next">ادامه<svg class="icon"><use href="#i-arrow-left"></use></svg></button>
+                        <button type="submit" class="btn btn-primary hidden" data-wizard="submit"><svg class="icon"><use href="#i-send"></use></svg>ارسال گزارش</button>
                     </div>
-
-                    <p class="privacy-note">لطفاً مسائل شخصی را اینجا مطرح نکنید؛ این سامانه برای گزارش مشکلات کاروان و فرآیندهاست تا سریع پیگیری شوند.</p>
-
-                    <button type="submit" class="btn btn-primary btn-large">ارسال گزارش</button>
                 </form>
             </section>
 
             <!-- Reports List View -->
             <section id="view-reports" class="view hidden">
                 <div class="view-header">
-                    <h2 id="reports-title">📰 گزارش‌ها</h2>
+                    <h2><svg class="icon"><use href="#i-files"></use></svg><span id="reports-title">گزارش‌ها</span></h2>
                     <p id="reports-subtitle">نمایش تمام گزارش‌های ثبت شده</p>
                 </div>
 
-                <div class="filter-bar">
-                    <div class="filter-group">
-                        <label for="filter-status">وضعیت:</label>
+                <div class="reports-toolbar">
+                    <div class="status-tabs" id="status-tabs" role="tablist" aria-label="وضعیت">
+                        <button type="button" class="status-tab is-active" data-status="all">همه <span class="tab-count"></span></button>
+                        <button type="button" class="status-tab" data-status="pending">جدید <span class="tab-count"></span></button>
+                        <button type="button" class="status-tab" data-status="in_review">در حال بررسی <span class="tab-count"></span></button>
+                        <button type="button" class="status-tab" data-status="answered">پاسخ داده‌شده <span class="tab-count"></span></button>
+                    </div>
+                    <button type="button" class="btn btn-ghost filter-toggle" data-filter-toggle aria-expanded="false" aria-controls="filter-panel"><svg class="icon"><use href="#i-sliders-horizontal"></use></svg>فیلترها<span class="filter-dot hidden" id="filter-dot"></span></button>
+                </div>
+
+                <div class="filter-panel" id="filter-panel">
+                    <div class="filter-group hidden">
+                        <label for="filter-status">وضعیت</label>
                         <select id="filter-status">
                             <option value="all">همه</option>
                             <option value="pending">در انتظار بررسی</option>
@@ -345,20 +496,20 @@
                         </select>
                     </div>
                     <div class="filter-group hidden" data-roles="manager">
-                        <label for="filter-department">مسئول:</label>
+                        <label for="filter-department">مسئول</label>
                         <select id="filter-department"></select>
                     </div>
                     <div class="filter-group">
-                        <label for="filter-category">دسته:</label>
+                        <label for="filter-category">دسته</label>
                         <select id="filter-category"></select>
                     </div>
                     <div class="filter-group">
-                        <label for="filter-type">موضوع:</label>
+                        <label for="filter-type">موضوع</label>
                         <select id="filter-type"></select>
                     </div>
-                    <label class="filter-group checkbox-row">
+                    <label class="filter-group checkbox-row filter-urgent">
                         <input type="checkbox" id="filter-urgent">
-                        <span>فقط فوری‌ها</span>
+                        <span><svg class="icon"><use href="#i-siren"></use></svg>فقط فوری‌ها</span>
                     </label>
                 </div>
 
@@ -370,13 +521,13 @@
             <!-- Team View: caravans, invites and honorary staff (admin & coordinator) -->
             <section id="view-team" class="view hidden">
                 <div class="view-header">
-                    <h2>👥 کاروان‌ها و همکاران افتخاری</h2>
+                    <h2><svg class="icon"><use href="#i-users"></use></svg>کاروان‌ها و همکاران افتخاری</h2>
                     <p>از هر کاروان دو خانم و دو آقا به عنوان همکار افتخاری انتخاب می‌شوند. برای هر نفر یک کد دعوت بسازید و پیام دعوت را در پیام‌رسان برایش بفرستید.</p>
                 </div>
 
                 <div class="team-forms">
                     <form id="caravan-form" class="panel-card">
-                        <h3>افزودن کاروان</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-bus"></use></svg>افزودن کاروان</h3></div>
                         <div class="form-group">
                             <label for="caravan-province">استان</label>
                             <select id="caravan-province" required></select>
@@ -385,11 +536,11 @@
                             <label for="caravan-name">نام یا شماره کاروان</label>
                             <input type="text" id="caravan-name" required maxlength="100" placeholder="مثلاً کاروان ۱۲۳">
                         </div>
-                        <button type="submit" class="btn btn-primary">افزودن کاروان</button>
+                        <button type="submit" class="btn btn-primary btn-block"><svg class="icon"><use href="#i-plus"></use></svg>افزودن کاروان</button>
                     </form>
 
                     <form id="invite-form" class="panel-card">
-                        <h3>ساخت کد دعوت</h3>
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-key-round"></use></svg>ساخت کد دعوت</h3></div>
                         <div class="form-grid">
                             <div class="form-group">
                                 <label for="invite-caravan">کاروان</label>
@@ -400,29 +551,29 @@
                                 <select id="invite-gender" required></select>
                             </div>
                             <div class="form-group">
-                                <label for="invite-name">نام فرد منتخب (اختیاری)</label>
+                                <label for="invite-name">نام فرد منتخب <small>(اختیاری)</small></label>
                                 <input type="text" id="invite-name" maxlength="80">
                             </div>
                             <div class="form-group">
-                                <label for="invite-phone">شماره همراه (اختیاری)</label>
+                                <label for="invite-phone">شماره همراه <small>(اختیاری)</small></label>
                                 <input type="tel" id="invite-phone" maxlength="20" dir="ltr">
                             </div>
                         </div>
-                        <button type="submit" class="btn btn-primary">ساخت کد دعوت</button>
+                        <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-key-round"></use></svg>ساخت کد دعوت</button>
 
                         <div id="invite-result" class="invite-result hidden" aria-live="polite">
-                            <p>کد دعوت: <strong id="invite-result-code" dir="ltr"></strong></p>
+                            <p>کد دعوت: <strong id="invite-result-code" class="code-cell" dir="ltr"></strong></p>
                             <label for="invite-result-text">پیام دعوت (برای فرستادن در بله، ایتا یا واتساپ):</label>
                             <textarea id="invite-result-text" rows="7" readonly></textarea>
-                            <button type="button" class="btn btn-outline" data-action="copy-invite">کپی پیام دعوت</button>
+                            <button type="button" class="btn btn-outline" data-action="copy-invite"><svg class="icon"><use href="#i-copy"></use></svg>کپی پیام دعوت</button>
                         </div>
                     </form>
                 </div>
 
-                <div class="recent-activity">
-                    <h3>کاروان‌ها</h3>
+                <div class="panel-card">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-bus"></use></svg>کاروان‌ها</h3></div>
                     <div class="table-wrapper">
-                        <table class="summary-table team-table">
+                        <table class="summary-table team-table table-cards">
                             <thead>
                                 <tr><th>استان</th><th>کاروان</th><th>مدیر کاروان و هتل‌ها</th><th>همکاران خانم</th><th>همکاران آقا</th></tr>
                             </thead>
@@ -431,11 +582,11 @@
                     </div>
                 </div>
 
-                <div id="unassigned-box" class="recent-activity hidden">
-                    <h3>همکارانی که به کاروانی وصل نیستند</h3>
+                <div id="unassigned-box" class="panel-card hidden">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-circle-alert"></use></svg>همکارانی که به کاروانی وصل نیستند</h3></div>
                     <p class="field-hint">این افراد پیش از راه‌اندازی کد دعوت ثبت‌نام کرده‌اند و تا به کاروانی وصل نشوند نمی‌توانند گزارش ثبت کنند.</p>
                     <div class="table-wrapper">
-                        <table class="summary-table team-table">
+                        <table class="summary-table team-table table-cards">
                             <thead>
                                 <tr><th>نام</th><th>نام کاربری</th><th>کاروان</th><th>جنسیت</th><th></th></tr>
                             </thead>
@@ -444,10 +595,10 @@
                     </div>
                 </div>
 
-                <div class="recent-activity">
-                    <h3>کدهای دعوت</h3>
+                <div class="panel-card">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-key-round"></use></svg>کدهای دعوت</h3></div>
                     <div class="table-wrapper">
-                        <table class="summary-table team-table">
+                        <table class="summary-table team-table table-cards">
                             <thead>
                                 <tr><th>کد</th><th>کاروان</th><th>جنسیت</th><th>نام</th><th>وضعیت</th><th></th></tr>
                             </thead>
@@ -460,7 +611,7 @@
             <!-- Excel import of honorary staff (admin & coordinator) -->
             <section id="view-import" class="view hidden">
                 <div class="view-header">
-                    <h2>📥 ورود همکاران افتخاری از فایل اکسل</h2>
+                    <h2><svg class="icon"><use href="#i-file-spreadsheet"></use></svg>ورود همکاران افتخاری از فایل اکسل</h2>
                     <p>فهرست همکاران منتخب را یک‌جا وارد کنید. برای هر نفر یک کد دعوت ساخته می‌شود و کاروان‌هایی که در سامانه نیستند خودکار اضافه می‌شوند.</p>
                 </div>
 
@@ -470,21 +621,21 @@
                         <li><strong>فایل را اینجا بگذارید</strong>؛ پیش از ثبت، ردیف‌ها و ایرادهایشان را می‌بینید.</li>
                         <li><strong>ثبت کنید</strong> و فایل کدهای دعوت را بگیرید تا پیام دعوت را برای هر نفر بفرستید.</li>
                     </ol>
-                    <button type="button" class="btn btn-outline" id="import-template">⬇️ دریافت فایل نمونه اکسل</button>
+                    <button type="button" class="btn btn-outline" id="import-template"><svg class="icon"><use href="#i-download"></use></svg>دریافت فایل نمونه اکسل</button>
                     <label id="import-drop" class="file-drop" for="import-file">
                         <input type="file" id="import-file" accept=".xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv">
-                        <span class="file-drop-icon">📄</span>
+                        <span class="file-drop-icon"><svg class="icon"><use href="#i-upload"></use></svg></span>
                         <strong>فایل اکسل را اینجا رها کنید یا برای انتخاب بزنید</strong>
                         <small>قالب ‎.xlsx‎ یا ‎.csv‎ · ستون‌ها از روی سطر عنوان شناخته می‌شوند</small>
                     </label>
                     <p class="field-hint">از هر کاروان حداکثر ۲ خانم و ۲ آقا پذیرفته می‌شود. شماره همراه تکراری (کسی که قبلاً ثبت‌نام یا دعوت شده) دوباره ثبت نمی‌شود.</p>
                 </div>
 
-                <div id="import-preview" class="recent-activity hidden">
-                    <h3>پیش‌نمایش: <span id="import-file-name" dir="auto"></span></h3>
+                <div id="import-preview" class="panel-card hidden">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-eye"></use></svg>پیش‌نمایش: <span id="import-file-name" dir="auto"></span></h3></div>
                     <p id="import-summary" class="import-summary"></p>
                     <div class="table-wrapper import-table">
-                        <table class="summary-table team-table">
+                        <table class="summary-table team-table table-cards">
                             <thead>
                                 <tr><th>ردیف</th><th>نام</th><th>شماره همراه</th><th>جنسیت</th><th>استان</th><th>کاروان</th><th>مدیر و هتل‌ها</th><th>وضعیت</th></tr>
                             </thead>
@@ -497,15 +648,15 @@
                     </div>
                 </div>
 
-                <div id="import-result" class="recent-activity hidden">
-                    <h3>نتیجه ورود اطلاعات</h3>
+                <div id="import-result" class="panel-card hidden">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-circle-check"></use></svg>نتیجه ورود اطلاعات</h3></div>
                     <p id="import-result-summary" class="import-summary"></p>
                     <div class="import-actions">
-                        <button type="button" class="btn btn-primary" id="import-download">⬇️ دریافت فایل اکسل کدها و پیام‌های دعوت</button>
+                        <button type="button" class="btn btn-primary" id="import-download"><svg class="icon"><use href="#i-download"></use></svg>دریافت فایل اکسل کدها و پیام‌های دعوت</button>
                         <button type="button" class="btn btn-outline" id="import-again">ورود فایل دیگر</button>
                     </div>
                     <div class="table-wrapper import-table">
-                        <table class="summary-table team-table">
+                        <table class="summary-table team-table table-cards">
                             <thead>
                                 <tr><th>ردیف</th><th>نام</th><th>شماره همراه</th><th>کاروان</th><th>کد دعوت / ایراد</th><th></th></tr>
                             </thead>
@@ -518,7 +669,7 @@
             <!-- Education/FAQ View -->
             <section id="view-education" class="view hidden">
                 <div class="view-header">
-                    <h2>📚 آموزش و سوالات متداول</h2>
+                    <h2><svg class="icon"><use href="#i-book-open"></use></svg>آموزش و سوالات متداول</h2>
                     <p>پاسخ به سوالات شما درباره پروژه</p>
                 </div>
 
@@ -531,69 +682,97 @@
                 </div>
 
                 <div class="faq-list" id="faq-container">
-                    <article class="faq-item">
-                        <h3>چرا برنج هندی استفاده می‌شود؟</h3>
+                    <details class="faq-item" open>
+                        <summary><h3>چرا برنج هندی استفاده می‌شود؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
                         <p>برنج هندی برای تأمین نیاز تغذیه‌ای بیش از ۸۰,۰۰۰ نفر مورد استفاده قرار می‌گیرد. این برنج با کیفیت بالا، مقوی و مناسب برای وجود‌آفرینی و تهیه غذا برای کاروان است. برنج ایرانی نیز در مجموعه مورد استفاده قرار می‌گیرد، اما برنج هندی به دلیل فرآورده بزرگتر و مناسب‌تر برای افزایش حجم خرده را در بهسازی ادخال می‌شود.</p>
-                    </article>
+                    </details>
 
-                    <article class="faq-item">
-                        <h3>چرا طول سفر ۳۵ روز است؟</h3>
+                    <details class="faq-item">
+                        <summary><h3>چرا طول سفر ۳۵ روز است؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
                         <p>طول سفر ۳۵ روز به دلیل چند عامل کلیدی است:
                         1. مسافرت با راه‌دوزها از تهران به تهران (۱۱ روز)
                         2. حضور در مراکز مختلف (۱۸ روز)
                         3. مدت زمان پرواز برنامه‌ریزی شده
                         4. امکان حضور تمام نفرات با برنامه یکپارچه
                         5. تنظیم مجدد پروازهای مقاصد کمی کشور برای هماهنگی افراد</p>
-                    </article>
+                    </details>
 
-                    <article class="faq-item">
-                        <h3>چگونه می‌توانم گزارش مشکلی دهیم؟</h3>
+                    <details class="faq-item">
+                        <summary><h3>چگونه می‌توانم گزارش مشکلی دهیم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
                         <p>برای ثبت گزارش، از منوی پنل اصلی نام «ثبت گزارش» را انتخاب کنید و فرم را پر کنید. گزارش شما به صورت خودکار به مسئول مربوطه ارجاع داده می‌شود و پاسخ را دریافت خواهید کرد.</p>
-                    </article>
+                    </details>
 
-                    <article class="faq-item">
-                        <h3>چگونه اطلاعات کاروان را پیدا کنم؟</h3>
+                    <details class="faq-item">
+                        <summary><h3>چگونه اطلاعات کاروان را پیدا کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
                         <p>در فرم ثبت نام، ابتدا نام استان خود را انتخاب کنید، سپس در منوی کشویی کاروان‌ها، نام کاروان مورد نظر را از بین لیست گزینه‌های موجود انتخاب کنید.</p>
-                    </article>
+                    </details>
                 </div>
             </section>
 
             <!-- Profile Settings View -->
             <section id="view-profile" class="view hidden">
                 <div class="view-header">
-                    <h2>👤 تنظیمات حساب کاربری</h2>
+                    <h2><svg class="icon"><use href="#i-settings"></use></svg>پروفایل و تنظیمات</h2>
                     <p>مدیریت پروفایل و اطلاعات فردی</p>
                 </div>
 
-                <form id="profile-form" class="profile-form">
-                    <div class="form-group">
-                        <label for="profile-name">نام و نام خانوادگی</label>
-                        <input type="text" id="profile-name" name="profile-name">
+                <div class="profile-layout">
+                    <div class="panel-card profile-card">
+                        <span class="avatar avatar-lg" data-user-avatar></span>
+                        <strong data-user-name></strong>
+                        <small data-user-role></small>
+                        <span class="profile-username" id="profile-username" dir="ltr"></span>
+                        <button type="button" class="btn btn-outline btn-block" data-logout><svg class="icon"><use href="#i-log-out"></use></svg>خروج از حساب</button>
                     </div>
 
-                    <div class="form-group">
-                        <label for="profile-phone">شماره تماس</label>
-                        <input type="tel" id="profile-phone" name="profile-phone" placeholder="0912xxxxxxx">
-                    </div>
+                    <form id="profile-form" class="panel-card profile-form">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-pencil"></use></svg>ویرایش اطلاعات</h3></div>
+                        <div class="form-group">
+                            <label for="profile-name">نام و نام خانوادگی</label>
+                            <input type="text" id="profile-name" name="profile-name" autocomplete="name">
+                        </div>
 
-                    <div class="form-group">
-                        <label for="profile-email">ایمیل</label>
-                        <input type="email" id="profile-email" name="profile-email">
-                    </div>
+                        <div class="form-group">
+                            <label for="profile-phone">شماره تماس</label>
+                            <input type="tel" id="profile-phone" name="profile-phone" dir="ltr" inputmode="tel" placeholder="0912xxxxxxx">
+                        </div>
 
-                    <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
-                </form>
+                        <div class="form-group">
+                            <label for="profile-email">ایمیل</label>
+                            <input type="email" id="profile-email" name="profile-email" dir="ltr">
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                    </form>
+                </div>
             </section>
         </main>
+
+        <!-- Bottom tab bar on phones -->
+        <nav class="bottom-nav" aria-label="ناوبری اصلی">
+            <a href="#" class="nav-link hidden" data-view="admin" data-roles="manager"><svg class="icon"><use href="#i-layout-dashboard"></use></svg><span>داشبورد</span></a>
+            <a href="#" class="nav-link" data-view="home" data-roles="honorary officer"><svg class="icon"><use href="#i-house"></use></svg><span>خانه</span></a>
+            <a href="#" class="nav-link" data-view="reports"><svg class="icon"><use href="#i-files"></use></svg><span id="tab-reports">گزارش‌ها</span></a>
+            <a href="#" class="nav-link tab-primary" data-view="honorary" data-roles="honorary"><span class="tab-primary-dot"><svg class="icon"><use href="#i-plus"></use></svg></span><span>ثبت گزارش</span></a>
+            <a href="#" class="nav-link hidden" data-view="team" data-roles="manager"><svg class="icon"><use href="#i-users"></use></svg><span>کاروان‌ها</span></a>
+            <a href="#" class="nav-link hidden" data-view="import" data-roles="manager"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg><span>ورود اکسل</span></a>
+            <a href="#" class="nav-link" data-view="education" data-roles="honorary officer"><svg class="icon"><use href="#i-book-open"></use></svg><span>راهنما</span></a>
+            <button type="button" class="tab-more" data-menu-toggle aria-label="منو"><svg class="icon"><use href="#i-menu"></use></svg><span>منو</span></button>
+        </nav>
     </div>
 
-    <!-- Report Detail Modal -->
-    <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <!-- Report Detail Modal (full-screen sheet on phones) -->
+    <div id="report-modal" class="modal hidden" role="dialog" aria-modal="true" aria-label="جزئیات گزارش">
         <div class="modal-content">
-            <button type="button" class="modal-close" data-close-modal aria-label="بستن">✕</button>
+            <div class="modal-bar">
+                <span class="modal-grip" aria-hidden="true"></span>
+                <button type="button" class="icon-btn modal-close" data-close-modal aria-label="بستن"><svg class="icon"><use href="#i-x"></use></svg></button>
+            </div>
             <div id="report-modal-body"></div>
         </div>
     </div>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
 
     <script src="scripts/constants.js"></script>
     <script src="scripts/api.js"></script>

@@ -9,10 +9,18 @@ const STATUS_LABELS = {
     answered: 'پاسخ داده شد'
 };
 
+// Lucide icon names (see the sprite in index.html)
 const STATUS_ICONS = {
-    pending: '⏳',
-    in_review: '🔍',
-    answered: '✅'
+    pending: 'hourglass',
+    in_review: 'search',
+    answered: 'circle-check'
+};
+
+// CSS tone class per status
+const STATUS_TONES = {
+    pending: 'pending',
+    in_review: 'review',
+    answered: 'answered'
 };
 
 // Who a report can be referred to
@@ -103,21 +111,44 @@ const PROVINCES = [
 
 const ROLE_TEXT = {
     manager: {
-        reportsNav: '📰 همه گزارش‌ها',
-        reportsTitle: '📰 مدیریت گزارش‌ها',
-        reportsSubtitle: 'همه گزارش‌های دریافتی؛ برای تغییر وضعیت، ارجاع یا پاسخ روی گزارش کلیک کنید'
+        reportsNav: 'همه گزارش‌ها',
+        reportsTab: 'گزارش‌ها',
+        reportsTitle: 'مدیریت گزارش‌ها',
+        reportsSubtitle: 'همه گزارش‌های دریافتی؛ برای تغییر وضعیت، ارجاع یا پاسخ روی گزارش بزنید',
+        homeSub: 'نمای کلی گزارش‌ها و کاروان‌ها'
     },
     honorary: {
-        reportsNav: '📰 گزارش‌های من',
-        reportsTitle: '📰 گزارش‌های من',
-        reportsSubtitle: 'وضعیت گزارش‌هایی که ثبت کرده‌اید و پاسخ مسئولین'
+        reportsNav: 'گزارش‌های من',
+        reportsTab: 'گزارش‌های من',
+        reportsTitle: 'گزارش‌های من',
+        reportsSubtitle: 'وضعیت گزارش‌هایی که ثبت کرده‌اید و پاسخ مسئولین',
+        homeSub: 'گزارش شما مستقیم به مسئول مربوط می‌رسد و پاسخ را همین‌جا می‌بینید'
     },
     officer: {
-        reportsNav: '📥 گزارش‌های ارجاعی',
-        reportsTitle: '📥 گزارش‌های ارجاع‌شده به شما',
-        reportsSubtitle: 'گزارش‌های حوزه کاری شما؛ برای پاسخ روی گزارش کلیک کنید'
+        reportsNav: 'گزارش‌های ارجاعی',
+        reportsTab: 'ارجاعی‌ها',
+        reportsTitle: 'گزارش‌های ارجاع‌شده به شما',
+        reportsSubtitle: 'گزارش‌های حوزه کاری شما؛ برای پاسخ روی گزارش بزنید',
+        homeSub: 'گزارش‌های حوزه کاری شما در یک نگاه'
     }
 };
+
+// Inline SVG icon from the sprite in index.html
+function icon(name, cls) {
+    return `<svg class="icon${cls ? ' ' + cls : ''}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+}
+
+// On phones tables are shown as cards: each cell gets its column title as a label
+function labelCells(tbody) {
+    if (!tbody) return;
+    const table = tbody.closest('table');
+    const heads = table ? [...table.querySelectorAll('thead th')].map(th => th.textContent.trim()) : [];
+    tbody.querySelectorAll('tr').forEach(tr => {
+        [...tr.children].forEach((td, i) => {
+            if (!td.hasAttribute('colspan')) td.dataset.label = heads[i] || '';
+        });
+    });
+}
 
 // Fill a <select> with options from a {value: label} map or a list of values
 function fillSelect(select, entries, placeholder) {

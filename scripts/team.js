@@ -85,7 +85,7 @@ const team = {
                     ${open ? `<span class="count-chip is-open">${open} دعوت باز</span>` : ''}
                     <div class="member-list">${names}</div>
                     ${!full && members.length + open < MEMBERS_PER_GENDER
-                        ? `<button type="button" class="btn-link" data-action="invite-for" data-caravan="${esc(c.id)}" data-gender="${gender}">+ دعوت ${GENDER_LABELS[gender]}</button>`
+                        ? `<button type="button" class="btn-link" data-action="invite-for" data-caravan="${esc(c.id)}" data-gender="${gender}">${icon('user-plus')}دعوت ${GENDER_LABELS[gender]}</button>`
                         : ''}
                 </td>`;
         };
@@ -104,13 +104,13 @@ const team = {
                     </span>
                 </td>`;
             }
-            const line = (label, value) => `<span class="caravan-detail">${label}: ${value ? esc(value) : '<span class="muted">—</span>'}</span>`;
+            const line = (iconName, label, value) => `<span class="caravan-detail">${icon(iconName)}${label}: ${value ? esc(value) : '<span class="muted">—</span>'}</span>`;
             return `
                 <td>
-                    ${line('مدیر', c.managerName + (c.managerPhone ? ' · ' + c.managerPhone : ''))}
-                    ${line('🕋 مکه', c.hotelMakkah)}
-                    ${line('🕌 مدینه', c.hotelMadinah)}
-                    <button type="button" class="btn-link" data-action="edit-caravan" data-caravan="${esc(c.id)}">✏️ ویرایش</button>
+                    ${line('user', 'مدیر', c.managerName + (c.managerPhone ? ' · ' + c.managerPhone : ''))}
+                    ${line('hotel', 'مکه', c.hotelMakkah)}
+                    ${line('hotel', 'مدینه', c.hotelMadinah)}
+                    <button type="button" class="btn-link" data-action="edit-caravan" data-caravan="${esc(c.id)}">${icon('pencil')}ویرایش</button>
                 </td>`;
         };
 
@@ -123,6 +123,7 @@ const team = {
                 ${genderCell(c, 'male')}
             </tr>
         `).join('');
+        labelCells(body);
     },
 
     async saveCaravan(caravanId, btn) {
@@ -162,6 +163,7 @@ const team = {
                 <td><button type="button" class="btn btn-primary btn-small" data-action="attach-user" data-user="${esc(u.id)}">وصل کن</button></td>
             </tr>
         `).join('');
+        labelCells(body);
     },
 
     renderInvites() {
@@ -188,6 +190,7 @@ const team = {
                 </td>
             </tr>
         `).join('');
+        labelCells(body);
     },
 
     async addCaravan() {
@@ -277,7 +280,7 @@ const team = {
         auth.showToast(ok ? 'پیام دعوت کپی شد؛ آن را در بله، ایتا یا واتساپ برای فرد بفرستید.' : 'متن پیام را از کادر بالا کپی کنید.', ok ? 'success' : 'error');
         if (ok && btn) {
             const label = btn.textContent;
-            btn.textContent = '✓ کپی شد';
+            btn.textContent = 'کپی شد';
             setTimeout(() => { btn.textContent = label; }, 2000);
         }
     },
