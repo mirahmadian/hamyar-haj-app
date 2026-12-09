@@ -3,8 +3,10 @@
 const API_BASE = (/github\.io$/.test(location.hostname) || location.port === '8080' || location.protocol === 'file:')
     ? 'https://hamyar-haj-api.hamyar-karevan.workers.dev/api'
     : location.origin + '/api';
-// Each panel keeps its own login, so the admin panel and the main page do not share one
-const TOKEN_KEY = new URLSearchParams(location.search).get('panel') === 'admin'
+// Each panel keeps its own login, so the admin panel and the main page do not share one.
+// ?viewas=<id> (an admin looking at a staff member's page) uses the admin panel's login.
+const PAGE_PARAMS = new URLSearchParams(location.search);
+const TOKEN_KEY = (PAGE_PARAMS.get('panel') === 'admin' || PAGE_PARAMS.has('viewas'))
     ? 'hamyarTokenAdmin' : 'hamyarToken';
 
 const api = {
@@ -21,6 +23,13 @@ const api = {
     },
 
     async request(method, path, data) {
+        // Looking at a staff member's page: their data is already here and nothing may be changed
+        const viewAs = window.auth && auth.viewAs;
+        if (viewAs) {
+            if (method !== 'GET') throw new Error('این صفحه فقط برای مشاهده است؛ از اینجا چیزی ثبت یا تغییر نمی‌کند.');
+            if (path === '/reports') return { reports: viewAs.reports };
+            if (path === '/me') return { user: viewAs.user };
+        }
         const token = this.getToken() || this.memoryToken;
         const headers = {};
         if (data !== undefined) headers['Content-Type'] = 'application/json';
@@ -74,6 +83,7 @@ const api = {
     setUsername: (id, username) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/username', { username }),
     createUser: (data) => api.request('POST', '/users', data),
     updateUser: (id, data) => api.request('PUT', '/users/' + encodeURIComponent(id), data),
+    viewAsUser: (id) => api.request('GET', '/users/' + encodeURIComponent(id) + '/view'),
     deleteUser: (id) => api.request('DELETE', '/users/' + encodeURIComponent(id)),
     setUserStatus: (id, disabled) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/status', { disabled }),
     listRegions: () => api.request('GET', '/regions'),

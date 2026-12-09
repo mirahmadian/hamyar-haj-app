@@ -33,6 +33,7 @@ const systemAdmin = {
             if (btn.dataset.action === 'copy-account') this.copyAccount(btn);
             if (btn.dataset.action === 'rename-user') this.renameUser(btn.dataset.user, btn);
             if (btn.dataset.action === 'edit-user') this.openEdit(btn.dataset.user);
+            if (btn.dataset.action === 'view-as-user') window.open(`${location.origin}${location.pathname}?viewas=${encodeURIComponent(btn.dataset.user)}`, '_blank');
             if (btn.dataset.action === 'delete-user') this.deleteUser(btn.dataset.user, btn);
             if (btn.dataset.action === 'disable-user') this.setStatus(btn.dataset.user, true, btn);
             if (btn.dataset.action === 'enable-user') this.setStatus(btn.dataset.user, false, btn);
@@ -365,7 +366,10 @@ const systemAdmin = {
         const id = esc(u.id);
         if (TOP_ROLES.includes(u.role) && !this.canManageTop) return '<span class="muted">فقط مدیر ارشد</span>';
         const name = esc(u.name);
-        const buttons = [`<button type="button" class="btn btn-outline btn-small btn-icon" data-action="edit-user" data-user="${id}" title="ویرایش" aria-label="ویرایش ${name}">${icon('pencil')}</button>`];
+        const buttons = [];
+        // See the page exactly as this staff member does (read-only)
+        if (u.role === 'honorary') buttons.push(`<button type="button" class="btn btn-outline btn-small btn-icon" data-action="view-as-user" data-user="${id}" title="دیدن سامانه از چشم این همکار" aria-label="دیدن سامانه از چشم ${name}">${icon('eye')}</button>`);
+        buttons.push(`<button type="button" class="btn btn-outline btn-small btn-icon" data-action="edit-user" data-user="${id}" title="ویرایش" aria-label="ویرایش ${name}">${icon('pencil')}</button>`);
         if (!this.isProtected(u)) {
             if (u.disabled) buttons.push(`<button type="button" class="btn btn-outline btn-small" data-action="enable-user" data-user="${id}">فعال کردن</button>`);
             else if (u.activity > 0) buttons.push(`<button type="button" class="btn btn-outline btn-small btn-warn" data-action="disable-user" data-user="${id}" title="این کاربر در سامانه سابقه دارد؛ حذف نمی‌شود">غیرفعال کردن</button>`);

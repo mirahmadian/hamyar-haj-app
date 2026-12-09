@@ -10,6 +10,9 @@ const auth = {
         this.applyInviteFromUrl();
         await loadRoles();
 
+        const viewAsId = new URLSearchParams(location.search).get('viewas');
+        if (viewAsId) return this.startViewAs(viewAsId);
+
         if (!api.getToken()) return;
         try {
             const { user } = await api.me();
@@ -20,6 +23,42 @@ const auth = {
         } catch (e) {
             api.setToken(null);
         }
+    },
+
+    // An admin sees a staff member's page exactly as they do, read-only (from the users page, in a new tab)
+    async startViewAs(userId) {
+        const back = `${location.origin}${location.pathname}?panel=admin`;
+        if (!api.getToken()) {
+            location.replace(back);
+            return;
+        }
+        try {
+            const { user, reports } = await api.viewAsUser(userId);
+            this.viewAs = { user, reports };
+        } catch (e) {
+            document.getElementById('login-page').classList.add('hidden');
+            this.showToast(e.message, 'error');
+            setTimeout(() => location.replace(back), 2500);
+            return;
+        }
+        this.currentUser = this.viewAs.user;
+        document.body.classList.add('view-as');
+        document.title = `مشاهده به‌جای ${this.currentUser.name} | ${APP_NAME}`;
+        const bar = document.createElement('div');
+        bar.className = 'view-as-bar';
+        bar.setAttribute('role', 'status');
+        bar.innerHTML = `${icon('eye')}<span>در حال مشاهده سامانه به‌جای <strong></strong>؛ فقط مشاهده است و از اینجا چیزی ثبت یا تغییر نمی‌کند.</span>
+            <button type="button" class="btn btn-small">${icon('arrow-right')}بازگشت به پنل مدیریت</button>`;
+        bar.querySelector('strong').textContent = this.currentUser.name;
+        bar.querySelector('button').addEventListener('click', () => this.endViewAs());
+        document.body.prepend(bar);
+        this.showDashboard();
+    },
+
+    endViewAs() {
+        window.close();
+        // A tab the script did not open cannot close itself
+        setTimeout(() => location.replace(`${location.origin}${location.pathname}?panel=admin`), 150);
     },
 
     // The address .../admin/ (or ?panel=admin) opens the management panel login
@@ -359,6 +398,7 @@ const auth = {
     },
 
     async logout() {
+        if (this.viewAs) return this.endViewAs();
         try { await api.logout(); } catch (e) { /* already logged out on the server */ }
         api.setToken(null);
         this.currentUser = null;
