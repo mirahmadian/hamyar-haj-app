@@ -403,6 +403,8 @@ const auth = {
         api.setToken(null);
         this.currentUser = null;
         dashboard.reports = [];
+        dashboard.summary = null;
+        dashboard.pageSeq++;
         dashboard.render();
         this.showToast('از سامانه خارج شدید.');
         this.showLogin();
@@ -412,6 +414,8 @@ const auth = {
     handleExpired() {
         this.currentUser = null;
         dashboard.reports = [];
+        dashboard.summary = null;
+        dashboard.pageSeq++;
         dashboard.render();
         reportDetail.close();
         this.showToast('نشست شما منقضی شده است؛ دوباره وارد شوید.', 'error');

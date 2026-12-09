@@ -1,7 +1,15 @@
 // Dashboard Module
 
+const PAGE_SIZE = 50;
+
 const dashboard = {
+    // Honorary staff: all their own reports. Everyone else: the pages of the list loaded so far,
+    // with the figures (summary) counted on the server
     reports: [],
+    summary: null,
+    hasMore: false,
+    pageLoading: false,
+    pageSeq: 0,
     filtersBound: false,
     listsBound: false,
 
@@ -15,8 +23,14 @@ const dashboard = {
         this.applyRole();
         this.bindEvents();
         try {
-            const { reports } = await api.listReports();
-            this.reports = reports;
+            if (this.paged()) {
+                this.summary = await api.reportSummary();
+                this.reports = [];
+            } else {
+                const { reports } = await api.listReports();
+                this.reports = reports;
+                this.summary = null;
+            }
         } catch (e) {
             if (auth.currentUser) auth.showToast(e.message, 'error');
         }
@@ -33,7 +47,37 @@ const dashboard = {
     },
 
     getReport(id) {
-        return this.reports.find(r => r.id === id);
+        const s = this.summary;
+        return [...this.reports, ...(s ? [...s.recent, ...s.urgent] : [])].find(r => r.id === id);
+    },
+
+    // Lists that can grow large come from the server a page at a time
+    paged() {
+        return !!auth.getCurrentUser() && this.getRole() !== 'honorary';
+    },
+
+    // Report counts by status, urgency, category, type and role ({status, urgent, category, type, dept, n, hours});
+    // any figure is a sum over these rows
+    cube() {
+        if (this.summary) return this.summary.cube;
+        return this.visibleReports().map(r => ({
+            status: r.status, urgent: r.urgent, category: r.category, type: r.type, dept: r.assignedTo, n: 1, hours: 0
+        }));
+    },
+
+    sum(rows, test) {
+        return rows.reduce((n, r) => n + (!test || test(r) ? r.n : 0), 0);
+    },
+
+    filters() {
+        const deptSelect = document.getElementById('filter-department');
+        return {
+            status: document.getElementById('filter-status').value,
+            type: document.getElementById('filter-type').value,
+            dept: deptSelect && this.isManager() ? deptSelect.value : 'all',
+            category: document.getElementById('filter-category').value,
+            urgent: document.getElementById('filter-urgent').checked
+        };
     },
 
     // ---------- Roles ----------
@@ -152,6 +196,7 @@ const dashboard = {
                 const container = document.getElementById(id);
                 if (!container) return;
                 container.addEventListener('click', (e) => {
+                    if (e.target.closest('[data-load-more]')) return this.loadPage(true);
                     const card = e.target.closest('[data-report-id]');
                     if (card) reportDetail.open(card.dataset.reportId);
                 });
@@ -192,17 +237,17 @@ const dashboard = {
     // ---------- Rendering ----------
 
     updateStats() {
-        const reports = this.visibleReports();
-        const count = status => reports.filter(r => r.status === status).length;
+        const rows = this.cube();
+        const count = status => this.sum(rows, r => r.status === status);
         const fa = n => n.toLocaleString('fa-IR');
 
-        this.setText('total-reports', fa(reports.length));
+        this.setText('total-reports', fa(this.sum(rows)));
         this.setText('pending-reports', fa(count('pending')));
         this.setText('review-reports', fa(count('in_review')));
         this.setText('answered-reports', fa(count('answered')));
 
         // Open urgent reports: a strip on the home page for officers and staff
-        const urgentOpen = reports.filter(r => r.urgent && r.status !== 'answered').length;
+        const urgentOpen = this.sum(rows, r => r.urgent && r.status !== 'answered');
         const strip = document.getElementById('home-urgent');
         if (strip) {
             strip.classList.toggle('hidden', urgentOpen === 0);
@@ -213,35 +258,55 @@ const dashboard = {
     },
 
     filterReports() {
-        const statusFilter = document.getElementById('filter-status').value;
-        const typeFilter = document.getElementById('filter-type').value;
-        const deptSelect = document.getElementById('filter-department');
-        const deptFilter = deptSelect && this.isManager() ? deptSelect.value : 'all';
-        const categoryFilter = document.getElementById('filter-category').value;
-        const urgentOnly = document.getElementById('filter-urgent').checked;
+        const f = this.filters();
+        const matches = r => (f.category === 'all' || r.category === f.category) && (!f.urgent || r.urgent)
+            && (f.type === 'all' || r.type === f.type) && (f.dept === 'all' || (r.dept ?? r.assignedTo) === f.dept);
 
-        let filtered = this.visibleReports();
-
-        if (categoryFilter !== 'all') filtered = filtered.filter(r => r.category === categoryFilter);
-        if (urgentOnly) filtered = filtered.filter(r => r.urgent);
-        if (typeFilter !== 'all') filtered = filtered.filter(r => r.type === typeFilter);
-        if (deptFilter !== 'all') filtered = filtered.filter(r => r.assignedTo === deptFilter);
-
-        this.renderStatusTabs(filtered, statusFilter);
-        const otherFilters = categoryFilter !== 'all' || urgentOnly || typeFilter !== 'all' || deptFilter !== 'all';
+        // Tab counts and the total come from the counts, so they cover reports not loaded yet
+        const rows = this.cube().filter(matches);
+        this.renderStatusTabs(rows, f.status);
+        this.pageTotal = this.sum(rows, r => f.status === 'all' || r.status === f.status);
+        const otherFilters = f.category !== 'all' || f.urgent || f.type !== 'all' || f.dept !== 'all';
         const dot = document.getElementById('filter-dot');
         if (dot) dot.classList.toggle('hidden', !otherFilters);
 
-        if (statusFilter !== 'all') filtered = filtered.filter(r => r.status === statusFilter);
-
+        if (this.paged()) return this.loadPage(false);
+        const filtered = this.visibleReports().filter(r => matches(r) && (f.status === 'all' || r.status === f.status));
         this.renderReportsList(filtered);
     },
 
+    // Next page of the list for the current filters (or the first one, starting over)
+    async loadPage(append) {
+        const f = this.filters();
+        const seq = ++this.pageSeq;
+        if (!append) {
+            this.reports = [];
+            this.hasMore = false;
+        }
+        this.pageLoading = true;
+        this.renderReportsList(this.reports);
+        try {
+            const res = await api.reportPage({
+                status: f.status, category: f.category, type: f.type, dept: f.dept,
+                urgent: f.urgent ? '1' : '', offset: this.reports.length, limit: PAGE_SIZE
+            });
+            if (seq !== this.pageSeq) return;
+            const known = new Set(this.reports.map(r => r.id));
+            this.reports.push(...res.reports.filter(r => !known.has(r.id)));
+            this.hasMore = res.hasMore;
+        } catch (e) {
+            if (seq === this.pageSeq && auth.currentUser) auth.showToast(e.message, 'error');
+        }
+        if (seq !== this.pageSeq) return;
+        this.pageLoading = false;
+        this.renderReportsList(this.reports);
+    },
+
     // Tabs show how many reports each status has under the other filters
-    renderStatusTabs(reports, active) {
+    renderStatusTabs(rows, active) {
         document.querySelectorAll('#status-tabs [data-status]').forEach(tab => {
             const status = tab.dataset.status;
-            const n = status === 'all' ? reports.length : reports.filter(r => r.status === status).length;
+            const n = this.sum(rows, r => status === 'all' || r.status === status);
             tab.classList.toggle('is-active', status === active);
             tab.setAttribute('aria-selected', String(status === active));
             const count = tab.querySelector('.tab-count');
@@ -363,8 +428,13 @@ const dashboard = {
         const container = document.getElementById('reports-container');
         if (!container) return;
 
+        const paged = this.paged();
+        if (reports.length === 0 && paged && this.pageLoading) {
+            container.innerHTML = `<div class="empty-state">${icon('hourglass')}<strong>در حال بارگذاری گزارش‌ها…</strong></div>`;
+            return;
+        }
         if (reports.length === 0) {
-            const none = this.visibleReports().length === 0;
+            const none = this.sum(this.cube()) === 0;
             container.innerHTML = `<div class="empty-state">${icon(none ? 'inbox' : 'search')}
                 <strong>${none ? 'هنوز گزارشی ثبت نشده است' : 'گزارشی با این فیلترها پیدا نشد'}</strong>
                 <span>${none
@@ -376,7 +446,14 @@ const dashboard = {
         const honorary = this.getRole() === 'honorary';
         const esc = v => this.escapeHtml(v);
 
-        container.innerHTML = this.sortReports(reports).map(report => `
+        const fa = n => n.toLocaleString('fa-IR');
+        const more = paged && (this.hasMore || this.pageLoading)
+            ? `<div class="load-more-row"><button type="button" class="btn btn-outline" data-load-more${this.pageLoading ? ' disabled' : ''}>${this.pageLoading
+                ? 'در حال بارگذاری…'
+                : `نمایش گزارش‌های بیشتر (${fa(reports.length)} از ${fa(Math.max(this.pageTotal || 0, reports.length))})`}</button></div>`
+            : '';
+
+        container.innerHTML = (paged ? reports : this.sortReports(reports)).map(report => `
             <article class="report-card${report.urgent ? ' is-urgent' : ''}${this.hasUpdate(report) ? ' has-update' : ''}" data-report-id="${esc(report.id)}" data-status="${esc(report.status)}" tabindex="0">
                 <div class="report-card-top">
                     ${this.statusBadge(report.status)}${this.urgentBadge(report)}${this.updateBadge(report)}
@@ -402,14 +479,14 @@ const dashboard = {
                         : this.metaItem('user', this.getDepartmentLabel(report.assignedTo))}
                 </div>
             </article>
-        `).join('');
+        `).join('') + more;
     },
 
     renderActivityList() {
         const container = document.getElementById('activity-list');
         if (!container) return;
 
-        const recent = this.sortReports(this.visibleReports()).slice(0, 5);
+        const recent = this.summary ? this.summary.recent : this.sortReports(this.visibleReports()).slice(0, 5);
 
         if (recent.length === 0) {
             container.innerHTML = `<p class="no-activity">${this.getRole() === 'honorary'
@@ -439,16 +516,17 @@ const dashboard = {
         const container = document.getElementById('department-summary-body');
         if (!container || !this.isManager()) return;
 
+        const all = this.cube();
         container.innerHTML = Object.keys(DEPARTMENT_LABELS).map(dept => {
-            const reports = this.reports.filter(r => r.assignedTo === dept);
-            const count = status => reports.filter(r => r.status === status).length;
+            const rows = all.filter(r => r.dept === dept);
+            const count = status => this.sum(rows, r => r.status === status);
             return `
                 <tr>
                     <td>${DEPARTMENT_LABELS[dept]}</td>
                     <td>${count('pending')}</td>
                     <td>${count('in_review')}</td>
                     <td>${count('answered')}</td>
-                    <td>${reports.length}</td>
+                    <td>${this.sum(rows)}</td>
                 </tr>
             `;
         }).join('');

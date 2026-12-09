@@ -2713,3 +2713,6 @@ tr.is-disabled td strong { text-decoration: line-through; text-decoration-thickn
 .view-as #dashboard-page { padding-top: var(--view-as-h); }
 .view-as .sidebar { top: var(--view-as-h); }
 @media (max-width: 720px) { .view-as { --view-as-h: 96px; } }
+
+/* Long report lists load a page at a time */
+.load-more-row { grid-column: 1 / -1; display: flex; justify-content: center; padding: 8px 0 4px; }

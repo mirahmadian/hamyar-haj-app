@@ -1,5 +1,5 @@
 // Management dashboard (admin & coordinator): figures, charts and lists built from
-// all reports plus the caravans, members and invites.
+// the report counts the server sends (dashboard.summary) plus the caravans, members and invites.
 
 const adminDashboard = {
     data: null,
@@ -44,43 +44,45 @@ const adminDashboard = {
 
     render() {
         if (!document.getElementById('view-admin')) return;
-        const reports = dashboard.reports || [];
+        const rows = dashboard.cube();
+        const summary = dashboard.summary || { stages: [], provinces: [], hotels: [], trend: [], lastWeek: 0, urgent: [] };
         const team = this.data || { caravans: [], unassigned: [], invites: [] };
 
-        this.renderKpis(reports, team);
-        this.renderTrend(reports);
-        this.renderBars('admin-by-category', this.countBy(reports, r => r.category), CATEGORY_LABELS);
-        this.renderBars('admin-by-stage', this.countBy(reports, r => r.stage), STAGE_LABELS, { keepOrder: true });
-        this.renderBars('admin-by-type', this.countBy(reports, r => r.type), TYPE_LABELS, { limit: 8 });
-        this.renderBars('admin-by-province', this.countBy(reports, r => r.province), null, { limit: 8 });
-        this.renderBars('admin-by-hotel', this.countBy(reports, r => dashboard.hotelLabel(r)), null, { limit: 10, html: true });
-        this.renderDepartments(reports);
-        this.renderUrgent(reports);
+        this.renderKpis(rows, team, summary);
+        this.renderTrend(summary.trend);
+        this.renderBars('admin-by-category', this.countBy(rows, r => r.category), CATEGORY_LABELS);
+        this.renderBars('admin-by-stage', this.countBy(summary.stages, r => r.stage), STAGE_LABELS, { keepOrder: true });
+        this.renderBars('admin-by-type', this.countBy(rows, r => r.type), TYPE_LABELS, { limit: 8 });
+        this.renderBars('admin-by-province', this.countBy(summary.provinces, r => r.province), null, { limit: 8 });
+        this.renderBars('admin-by-hotel', this.countBy(summary.hotels, h => dashboard.hotelLabel(h)), null, { limit: 10, html: true });
+        this.renderDepartments(rows);
+        this.renderUrgent(summary.urgent, dashboard.sum(rows, r => r.urgent && r.status !== 'answered'));
         this.renderCoverage(team);
     },
 
     // ---------- Figures ----------
 
-    renderKpis(reports, team) {
-        const open = reports.filter(r => r.status !== 'answered');
-        const urgentOpen = open.filter(r => r.urgent);
-        const answered = reports.filter(r => r.status === 'answered');
-        const weekAgo = Date.now() - 7 * 864e5;
-        const lastWeek = reports.filter(r => new Date(r.createdAt).getTime() >= weekAgo).length;
+    renderKpis(rows, team, summary) {
+        const sum = test => dashboard.sum(rows, test);
+        const total = sum();
+        const open = sum(r => r.status !== 'answered');
+        const urgentOpen = sum(r => r.urgent && r.status !== 'answered');
+        const answered = sum(r => r.status === 'answered');
+        const lastWeek = summary.lastWeek;
         const members = team.caravans.reduce((n, c) => n + c.members.length, 0);
         const capacity = team.caravans.length * MEMBERS_PER_GENDER * 2;
         const openInvites = team.invites.filter(i => !i.usedBy).length;
         const fullCaravans = team.caravans.filter(c => c.members.length >= MEMBERS_PER_GENDER * 2).length;
-        const avg = this.averageResponse(answered);
+        const avg = this.averageResponse(rows);
 
         const fa = n => Number(n).toLocaleString('fa-IR');
         const pct = (a, b) => (b ? Math.round((a / b) * 100) : 0);
 
         const cards = [
-            { icon: 'files', label: 'کل گزارش‌ها', value: fa(reports.length), sub: `${fa(lastWeek)} گزارش در ۷ روز اخیر`, go: 'reports' },
-            { icon: 'hourglass', label: 'باز (بدون پاسخ)', value: fa(open.length), sub: `${fa(reports.filter(r => r.status === 'pending').length)} هنوز بررسی نشده`, tone: 'pending', go: 'reports' },
-            { icon: 'siren', label: 'فوریِ باز', value: fa(urgentOpen.length), sub: urgentOpen.length ? 'نیاز به رسیدگی فوری' : 'مورد فوری بازی نیست', tone: urgentOpen.length ? 'danger' : '', go: 'reports', filter: 'urgent' },
-            { icon: 'circle-check', label: 'نرخ پاسخ‌گویی', value: `${fa(pct(answered.length, reports.length))}٪`, sub: avg ? `میانگین زمان پاسخ: ${avg}` : 'هنوز پاسخی ثبت نشده', tone: 'success' },
+            { icon: 'files', label: 'کل گزارش‌ها', value: fa(total), sub: `${fa(lastWeek)} گزارش در ۷ روز اخیر`, go: 'reports' },
+            { icon: 'hourglass', label: 'باز (بدون پاسخ)', value: fa(open), sub: `${fa(sum(r => r.status === 'pending'))} هنوز بررسی نشده`, tone: 'pending', go: 'reports' },
+            { icon: 'siren', label: 'فوریِ باز', value: fa(urgentOpen), sub: urgentOpen ? 'نیاز به رسیدگی فوری' : 'مورد فوری بازی نیست', tone: urgentOpen ? 'danger' : '', go: 'reports', filter: 'urgent' },
+            { icon: 'circle-check', label: 'نرخ پاسخ‌گویی', value: `${fa(pct(answered, total))}٪`, sub: avg ? `میانگین زمان پاسخ: ${avg}` : 'هنوز پاسخی ثبت نشده', tone: 'success' },
             { icon: 'users', label: 'همکاران افتخاری', value: fa(members), sub: capacity ? `${fa(pct(members, capacity))}٪ از ظرفیت ${fa(capacity)} نفر` : 'هنوز کاروانی ثبت نشده', go: 'team' },
             { icon: 'bus', label: 'کاروان‌ها', value: fa(team.caravans.length), sub: `${fa(fullCaravans)} کاروان کامل · ${fa(openInvites)} دعوت باز`, go: 'team' }
         ];
@@ -98,17 +100,13 @@ const adminDashboard = {
         }).join('');
     },
 
-    // Time from creation to the first reply, from the report history
-    responseHours(report) {
-        const reply = (report.history || []).find(h => h.action === 'ثبت پاسخ');
-        const end = new Date(reply ? reply.at : report.updatedAt).getTime();
-        return Math.max(0, (end - new Date(report.createdAt).getTime()) / 36e5);
-    },
-
-    averageResponse(answered) {
-        if (answered.length === 0) return '';
-        const hours = answered.reduce((n, r) => n + this.responseHours(r), 0) / answered.length;
-        return this.formatHours(hours);
+    // Mean time from creation to the first reply over the answered reports
+    // (each count row carries the summed hours of its answered reports)
+    averageResponse(rows) {
+        const answered = rows.filter(r => r.status === 'answered');
+        const n = dashboard.sum(answered);
+        if (n === 0) return '';
+        return this.formatHours(answered.reduce((h, r) => h + r.hours, 0) / n);
     },
 
     formatHours(hours) {
@@ -121,28 +119,24 @@ const adminDashboard = {
         const counts = {};
         list.forEach(item => {
             const key = keyFn(item);
-            if (key) counts[key] = (counts[key] || 0) + 1;
+            if (key) counts[key] = (counts[key] || 0) + (item.n ?? 1);
         });
         return counts;
     },
 
     // ---------- Charts ----------
 
-    // Reports per day for the last 14 days
-    renderTrend(reports) {
+    // Reports per day for the last 14 days (the server counts them by local day, YYYY-MM-DD)
+    renderTrend(trend) {
+        const byDay = new Map((trend || []).map(t => [t.day, t]));
+        const pad = n => String(n).padStart(2, '0');
         const days = [];
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
         for (let i = 13; i >= 0; i--) {
-            const day = new Date(today.getTime() - i * 864e5);
-            days.push({ day, total: 0, urgent: 0 });
+            const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+            const t = byDay.get(`${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`);
+            days.push({ day, total: t ? t.total : 0, urgent: t ? t.urgent || 0 : 0 });
         }
-        reports.forEach(r => {
-            const d = new Date(r.createdAt);
-            d.setHours(0, 0, 0, 0);
-            const slot = days.find(x => x.day.getTime() === d.getTime());
-            if (slot) { slot.total++; if (r.urgent) slot.urgent++; }
-        });
         const max = Math.max(1, ...days.map(d => d.total));
         const total = days.reduce((n, d) => n + d.total, 0);
 
@@ -181,12 +175,14 @@ const adminDashboard = {
 
     // ---------- Tables and lists ----------
 
-    renderDepartments(reports) {
+    renderDepartments(all) {
         const rows = Object.keys(DEPARTMENT_LABELS).map(dept => {
-            const list = reports.filter(r => r.assignedTo === dept);
-            const open = list.filter(r => r.status !== 'answered');
-            const answered = list.filter(r => r.status === 'answered');
-            return { dept, total: list.length, open: open.length, urgent: open.filter(r => r.urgent).length, answered: answered.length, avg: this.averageResponse(answered) };
+            const list = all.filter(r => r.dept === dept);
+            const sum = test => dashboard.sum(list, test);
+            return {
+                dept, total: sum(), open: sum(r => r.status !== 'answered'), urgent: sum(r => r.urgent && r.status !== 'answered'),
+                answered: sum(r => r.status === 'answered'), avg: this.averageResponse(list)
+            };
         });
         const fa = n => n.toLocaleString('fa-IR');
         document.getElementById('admin-departments').innerHTML = rows.map(r => `
@@ -201,11 +197,10 @@ const adminDashboard = {
         labelCells(document.getElementById('admin-departments'));
     },
 
-    renderUrgent(reports) {
-        const urgent = reports.filter(r => r.urgent && r.status !== 'answered')
-            .sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+    // The oldest open urgent reports (up to six, from the server) and how many there are
+    renderUrgent(urgent, count) {
         const el = document.getElementById('admin-urgent');
-        if (urgent.length === 0) {
+        if (!urgent || urgent.length === 0) {
             el.innerHTML = `<p class="chart-empty">${icon('circle-check')}گزارش فوری بی‌پاسخی وجود ندارد.</p>`;
             return;
         }
@@ -214,7 +209,7 @@ const adminDashboard = {
                 <p><strong>${dashboard.truncate(r.description, 90)}</strong></p>
                 <p class="urgent-meta"><span>${icon('bus')}${dashboard.escapeHtml(r.caravan)}</span><span>${icon('user')}${dashboard.getDepartmentLabel(r.assignedTo)}</span><span>${icon('clock')}${this.formatHours((Date.now() - new Date(r.createdAt)) / 36e5)} پیش</span></p>
             </div>`).join('')
-            + (urgent.length > 6 ? `<a href="#" class="btn-link" data-go="reports" data-filter="urgent">همه ${urgent.length.toLocaleString('fa-IR')} مورد فوری ${icon('chevron-left')}</a>` : '');
+            + (count > 6 ? `<a href="#" class="btn-link" data-go="reports" data-filter="urgent">همه ${count.toLocaleString('fa-IR')} مورد فوری ${icon('chevron-left')}</a>` : '');
     },
 
     renderCoverage(team) {

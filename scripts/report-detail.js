@@ -37,25 +37,38 @@ const reportDetail = {
         return { view: false };
     },
 
-    open(id) {
-        const report = dashboard.getReport(id);
-        if (!report) return;
+    // Honorary staff have their reports here already; others fetch the report with its history.
+    // Resolves to whether it opened; quiet: no message when it cannot
+    async open(id, quiet = false) {
+        let report = dashboard.getReport(id);
+        if (dashboard.paged()) {
+            try {
+                report = (await api.getReport(id)).report;
+            } catch (e) {
+                if (!quiet) auth.showToast(e.message, 'error');
+                return false;
+            }
+        }
+        if (!report) return false;
 
         const perms = this.permissions(report);
         if (!perms.view) {
-            auth.showToast('اجازه مشاهده این گزارش را ندارید.', 'error');
-            return;
+            if (!quiet) auth.showToast('اجازه مشاهده این گزارش را ندارید.', 'error');
+            return false;
         }
 
         this.currentId = id;
+        this.current = report;
         document.getElementById('report-modal-body').innerHTML = this.render(report, perms);
         document.getElementById('report-modal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
         dashboard.markSeen(report);
+        return true;
     },
 
     close() {
         this.currentId = null;
+        this.current = null;
         document.getElementById('report-modal').classList.add('hidden');
         document.body.style.overflow = '';
     },
@@ -164,7 +177,7 @@ const reportDetail = {
     },
 
     async save() {
-        const report = dashboard.getReport(this.currentId);
+        const report = this.current;
         if (!report) return;
 
         const perms = this.permissions(report);
@@ -207,12 +220,7 @@ const reportDetail = {
         await dashboard.load();
 
         // An officer who reassigned away can no longer see it; otherwise re-render
-        const updated = dashboard.getReport(report.id);
-        if (updated && this.permissions(updated).view) {
-            this.open(updated.id);
-        } else {
-            this.close();
-        }
+        if (!(await this.open(report.id, true))) this.close();
 
         auth.showToast('تغییرات گزارش ذخیره شد.');
     }
