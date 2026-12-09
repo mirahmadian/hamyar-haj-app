@@ -231,6 +231,7 @@
                     <h3>مدیریت سامانه</h3>
                     <a href="#" class="nav-link hidden" data-view="users" data-perm="users"><svg class="icon"><use href="#i-user-plus"></use></svg><span class="nav-label">کاربران سامانه</span></a>
                     <a href="#" class="nav-link hidden" data-view="permissions" data-perm="superadmin"><svg class="icon"><use href="#i-shield-check"></use></svg><span class="nav-label">دسترسی‌ها</span></a>
+                    <a href="#" class="nav-link hidden" data-view="roles" data-perm="superadmin"><svg class="icon"><use href="#i-tag"></use></svg><span class="nav-label">نقش‌ها</span></a>
                     <a href="#" class="nav-link hidden" data-view="regions" data-perm="regions"><svg class="icon"><use href="#i-map"></use></svg><span class="nav-label">مناطق مکه و مدینه</span></a>
                     <a href="#" class="nav-link hidden" data-view="backup" data-perm="backup"><svg class="icon"><use href="#i-download"></use></svg><span class="nav-label">پشتیبان‌گیری</span></a>
                 </div>
@@ -838,6 +839,62 @@
                 </div>
             </section>
 
+            <!-- Super admin: add, rename and delete roles; which role each type of report goes to -->
+            <section id="view-roles" class="view hidden">
+                <div class="view-header">
+                    <h2><svg class="icon"><use href="#i-tag"></use></svg>نقش‌ها</h2>
+                    <p>نقش جدید تعریف کنید، نام نقش‌ها را عوض کنید و تعیین کنید هر نوع گزارش خودکار به کدام نقش برود. دسترسی هر نقش به بخش‌های پنل در صفحه «دسترسی‌ها» تعیین می‌شود.</p>
+                </div>
+
+                <div class="team-forms">
+                    <form id="role-form" class="panel-card" novalidate>
+                        <div class="panel-head"><h3 id="role-form-title"><svg class="icon"><use href="#i-plus"></use></svg>تعریف نقش جدید</h3></div>
+                        <div class="form-group">
+                            <label for="role-name">نام نقش <span class="req">*</span></label>
+                            <input type="text" id="role-name" required maxlength="60" autocomplete="off" placeholder="مثلاً: ناظر بهداشت و درمان">
+                            <p class="field-hint hidden" id="role-builtin-hint"></p>
+                        </div>
+                        <label class="perm-mode" id="role-receives-row"><input type="checkbox" id="role-receives"> گزارش‌ها به این نقش ارجاع می‌شوند</label>
+                        <p class="field-hint" id="role-receives-hint">اگر تیک بخورد، این نقش در فهرست «ارجاع به» می‌آید و کاربرانش گزارش‌های ارجاع‌شده به آن را می‌بینند و پاسخ می‌دهند.</p>
+                        <fieldset class="perm-box" id="role-perms">
+                            <legend>دسترسی‌های پیش‌فرض</legend>
+                            <p class="field-hint">هر حساب با این نقش این دسترسی‌ها را می‌گیرد. بعداً هم از صفحه «دسترسی‌ها» قابل تغییر است.</p>
+                            <div class="perm-checks" id="role-perm-checks"></div>
+                        </fieldset>
+                        <div class="perm-actions">
+                            <button type="submit" class="btn btn-primary" id="role-submit"><svg class="icon"><use href="#i-check"></use></svg>ساخت نقش</button>
+                            <button type="button" class="btn btn-outline hidden" id="role-cancel">انصراف</button>
+                        </div>
+                    </form>
+
+                    <div class="panel-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-users"></use></svg>نقش‌های سامانه</h3></div>
+                        <div class="table-wrapper">
+                            <table class="summary-table roles-table">
+                                <thead><tr><th>نام نقش</th><th>نوع</th><th>دریافت گزارش</th><th>کاربران</th><th>گزارش‌های ارجاع‌شده</th><th></th></tr></thead>
+                                <tbody id="roles-table-body"></tbody>
+                            </table>
+                        </div>
+                        <p class="field-hint">نقش‌های اصلی حذف نمی‌شوند چون بخش‌هایی از سامانه به آن‌ها وابسته است؛ فقط نامشان عوض می‌شود. نقشی که خودتان ساخته‌اید فقط وقتی حذف می‌شود که هیچ کاربری آن را نداشته باشد و گزارشی به آن ارجاع نشده باشد.</p>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-route"></use></svg>ارجاع خودکار گزارش‌ها</h3></div>
+                    <p class="perm-note">هر گزارشی که همکار افتخاری ثبت می‌کند، بر اساس نوعش خودکار به یکی از نقش‌ها می‌رسد. اگر «روال عادی» بماند: گزارش‌های فرآیندی به هماهنگ‌کننده می‌روند، و مشکلات سفر به مسئول شهر مکه یا مدینه (بسته به مرحله سفر) و در غیر این صورت به هماهنگ‌کننده.</p>
+                    <div class="table-wrapper">
+                        <table class="summary-table table-compact">
+                            <thead><tr><th>دسته</th><th>نوع گزارش</th><th>خودکار ارجاع شود به</th></tr></thead>
+                            <tbody id="auto-assign-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="perm-actions">
+                        <button type="button" class="btn btn-primary" id="auto-assign-save"><svg class="icon"><use href="#i-check"></use></svg>ذخیره ارجاع خودکار</button>
+                        <button type="button" class="btn btn-outline" id="auto-assign-reset"><svg class="icon"><use href="#i-refresh-cw"></use></svg>بازگشت به تنظیمات اولیه</button>
+                    </div>
+                </div>
+            </section>
+
             <!-- Backup of the whole system -->
             <section id="view-backup" class="view hidden">
                 <div class="view-header">
@@ -996,13 +1053,20 @@
                     </details>
 
                     <details class="faq-item">
-                        <summary><h3>۹. دسترسی‌ها (فقط مدیر ارشد)</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <summary><h3>۹. نقش‌ها و دسترسی‌ها (فقط مدیر ارشد)</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
                         <div class="guide-body">
                             <p>هر بخش پنل مدیریت یک «دسترسی» دارد: داشبورد مدیریتی، دیدن همه گزارش‌ها، ارجاع/وضعیت/پاسخ همه گزارش‌ها، کاروان‌ها و کدهای دعوت، ورود از اکسل، کاربران، مناطق و پشتیبان‌گیری.</p>
                             <ul>
                                 <li><strong>پیش‌فرض نقش‌ها:</strong> در صفحه «دسترسی‌ها» برای هر نقش تیک بزنید که چه دسترسی‌هایی داشته باشد. هر حساب تازه با همین دسترسی‌ها ساخته می‌شود.</li>
                                 <li><strong>دسترسی سفارشی یک نفر:</strong> هنگام ساخت حساب یا در «ویرایش» کاربر، «دسترسی سفارشی برای این حساب» را بزنید و دسترسی‌های همان فرد را جدا تعیین کنید. با برداشتن این تیک، حساب دوباره پیرو پیش‌فرض نقشش می‌شود.</li>
                                 <li>هر کسی که هیچ دسترسی مدیریتی نداشته باشد، نمی‌تواند وارد پنل مدیریت شود.</li>
+                            </ul>
+                            <p>در صفحه <strong>«نقش‌ها»</strong>:</p>
+                            <ul>
+                                <li><strong>نقش جدید:</strong> نامش را بنویسید، دسترسی‌های پیش‌فرضش را تیک بزنید و اگر قرار است گزارش به آن ارجاع شود، «گزارش‌ها به این نقش ارجاع می‌شوند» را بزنید. بعد از ساخت، این نقش در فهرست نقش‌های صفحه «کاربران سامانه» می‌آید.</li>
+                                <li><strong>ویرایش نام:</strong> نام همه نقش‌ها، حتی نقش‌های اصلی، قابل تغییر است. نام تازه همه‌جا نمایش داده می‌شود و کار نقش عوض نمی‌شود.</li>
+                                <li><strong>حذف:</strong> فقط نقش‌هایی که خودتان ساخته‌اید، و فقط وقتی هیچ کاربری آن نقش را ندارد و گزارشی به آن ارجاع نشده است. نقش‌های اصلی سامانه حذف نمی‌شوند.</li>
+                                <li><strong>ارجاع خودکار:</strong> برای هر نوع گزارش تعیین کنید خودکار به کدام نقش برود؛ مثلاً «بهداشت و درمان» به نقش تازه «ناظر بهداشت». این تغییر فقط روی گزارش‌های تازه اثر دارد.</li>
                             </ul>
                         </div>
                     </details>

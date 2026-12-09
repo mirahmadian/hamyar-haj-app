@@ -46,6 +46,7 @@ const router = {
             if (view === 'regions' && window.systemAdmin) systemAdmin.loadRegions();
             if (view === 'permissions' && window.permissionsPage) permissionsPage.load();
             if (view === 'backup' && window.backupPage) backupPage.load();
+            if (view === 'roles' && window.rolesPage) rolesPage.load();
 
             // Update nav links
             navLinks.forEach(link => {

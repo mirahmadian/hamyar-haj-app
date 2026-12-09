@@ -82,6 +82,12 @@ const api = {
     getPermissions: () => api.request('GET', '/permissions'),
     saveRolePermissions: (roles) => api.request('PUT', '/permissions', { roles }),
     setUserPermissions: (id, permissions) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/permissions', { permissions }),
+    getRoles: () => api.request('GET', '/roles'),
+    roleSettings: () => api.request('GET', '/role-settings'),
+    createRole: (data) => api.request('POST', '/roles', data),
+    updateRole: (key, data) => api.request('PUT', '/roles/' + encodeURIComponent(key), data),
+    deleteRole: (key) => api.request('DELETE', '/roles/' + encodeURIComponent(key)),
+    saveAutoAssign: (autoAssign) => api.request('PUT', '/role-settings/auto-assign', { autoAssign }),
     backupInfo: () => api.request('GET', '/backup'),
     createBackup: () => api.request('POST', '/backup', {})
 };

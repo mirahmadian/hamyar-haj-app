@@ -2688,3 +2688,10 @@ tr.is-disabled td strong { text-decoration: line-through; text-decoration-thickn
 .guide-body li { margin-bottom: 0.25rem; }
 .guide-body .table-wrapper { margin: 0.5rem 0 0.75rem; }
 @media (max-width: 640px) { .perm-legend { grid-template-columns: 1fr; } .perm-legend dd { margin-bottom: 0.5rem; } }
+
+/* ---------- Roles (super admin) ---------- */
+.roles-table td small { display: block; margin-top: 0.25rem; font-size: 0.78rem; }
+#role-receives-row { margin-top: 0.25rem; }
+#role-form .perm-box { margin-top: 1rem; }
+#auto-assign-body select { min-width: 12rem; max-width: 100%; }
+.roles-table .user-actions { flex-wrap: nowrap; }

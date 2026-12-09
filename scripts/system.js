@@ -194,7 +194,8 @@ const systemAdmin = {
     // Managers sign in from the admin address, everyone else from the main one
     loginLink(role) {
         const base = `${location.origin}${location.pathname}`;
-        return MANAGER_ROLES.includes(role) ? `${base}?panel=admin` : base;
+        const managing = MANAGER_ROLES.includes(role) || ((this.roleDefaults && this.roleDefaults[role]) || []).length > 0;
+        return managing ? `${base}?panel=admin` : base;
     },
 
     accountMessage(u) {

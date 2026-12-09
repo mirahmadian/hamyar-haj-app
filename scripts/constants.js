@@ -37,6 +37,23 @@ const DEPARTMENT_LABELS = {
 // Every role an account can have
 const ROLE_NAMES = Object.assign({ superadmin: 'مدیر ارشد سامانه', admin: 'مدیر سامانه' }, DEPARTMENT_LABELS, { honorary: 'همکار افتخاری' });
 
+// The super admin renames roles and adds new ones; the server's list replaces the built-in one above
+function applyRoles(info) {
+    if (!info || !info.roles || !info.departments) return;
+    const refill = (target, source) => {
+        Object.keys(target).forEach(k => { delete target[k]; });
+        Object.assign(target, source);
+    };
+    refill(ROLE_NAMES, info.roles);
+    refill(DEPARTMENT_LABELS, info.departments);
+}
+
+async function loadRoles() {
+    try {
+        applyRoles(await api.getRoles());
+    } catch (e) { /* the built-in names stay */ }
+}
+
 // Roles only the super admin gives or edits
 const TOP_ROLES = ['superadmin', 'admin'];
 

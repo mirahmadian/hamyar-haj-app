@@ -8,6 +8,7 @@ const auth = {
         this.setupEventListeners();
         this.applyAdminPanelFromUrl();
         this.applyInviteFromUrl();
+        await loadRoles();
 
         if (!api.getToken()) return;
         try {
