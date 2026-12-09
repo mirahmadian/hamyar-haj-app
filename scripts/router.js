@@ -77,6 +77,7 @@ const mobileMenu = {
 
     init() {
         this.initCollapse();
+        this.initTips();
         document.addEventListener('click', (e) => {
             if (e.target.closest('[data-sidebar-toggle]')) this.setCollapsed(!document.body.classList.contains('sidebar-collapsed'));
             else if (e.target.closest('[data-menu-toggle]')) this.toggle();
@@ -91,7 +92,7 @@ const mobileMenu = {
     initCollapse() {
         document.querySelectorAll('.sidebar .nav-link').forEach(link => {
             const label = link.querySelector('.nav-label');
-            if (label) link.title = label.textContent.trim();
+            if (label) link.dataset.tip = label.textContent.trim();
         });
         let collapsed = false;
         try { collapsed = localStorage.getItem('hamyarSidebar') === 'collapsed'; } catch (e) { /* default open */ }
@@ -105,11 +106,44 @@ const mobileMenu = {
             const label = collapsed ? 'باز کردن منو' : 'جمع کردن منو';
             btn.setAttribute('aria-expanded', String(!collapsed));
             btn.setAttribute('aria-label', label);
-            btn.title = label;
+            btn.dataset.tip = label;
         }
+        this.hideTip();
         if (save) {
             try { localStorage.setItem('hamyarSidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* kept for this visit */ }
         }
+    },
+
+    // Labels of the collapsed sidebar, shown beside it on hover or keyboard focus
+    initTips() {
+        const sidebar = document.querySelector('.sidebar');
+        if (!sidebar) return;
+        this.tip = document.createElement('div');
+        this.tip.className = 'side-tip';
+        this.tip.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(this.tip);
+        const show = (e) => {
+            const el = e.target.closest('[data-tip]');
+            if (!el || !document.body.classList.contains('sidebar-collapsed')
+                || !window.matchMedia('(min-width: 1024px)').matches) return;
+            const r = el.getBoundingClientRect();
+            this.tip.textContent = el.dataset.tip;
+            this.tip.style.top = (r.top + r.height / 2) + 'px';
+            this.tip.style.right = (document.documentElement.clientWidth - r.left + 12) + 'px';
+            this.tip.classList.add('show');
+        };
+        sidebar.addEventListener('mouseover', show);
+        sidebar.addEventListener('focusin', show);
+        sidebar.addEventListener('mouseout', (e) => {
+            const el = e.target.closest('[data-tip]');
+            if (el && !el.contains(e.relatedTarget)) this.hideTip();
+        });
+        sidebar.addEventListener('focusout', () => this.hideTip());
+        sidebar.querySelector('.sidebar-nav')?.addEventListener('scroll', () => this.hideTip(), { passive: true });
+    },
+
+    hideTip() {
+        if (this.tip) this.tip.classList.remove('show');
     },
 
     toggle() {
