@@ -760,7 +760,7 @@
                         <div class="table-wrapper">
                             <table class="summary-table table-cards">
                                 <thead>
-                                    <tr><th>نام</th><th>کد ملی / نام کاربری</th><th>نقش</th><th>کاروان</th><th>شماره همراه</th><th>بله</th></tr>
+                                    <tr><th>نام</th><th>کد ملی / نام کاربری</th><th>نقش</th><th>کاروان</th><th>شماره همراه</th><th>بله</th><th></th></tr>
                                 </thead>
                                 <tbody id="users-table-body"></tbody>
                             </table>
@@ -979,6 +979,55 @@
                 <button type="button" class="icon-btn modal-close" data-close-modal aria-label="بستن"><svg class="icon"><use href="#i-x"></use></svg></button>
             </div>
             <div id="report-modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Edit a user (system admin) -->
+    <div id="user-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="edit-user-title">
+        <div class="modal-content">
+            <div class="modal-bar">
+                <span class="modal-grip" aria-hidden="true"></span>
+                <button type="button" class="icon-btn modal-close" data-close-user aria-label="بستن"><svg class="icon"><use href="#i-x"></use></svg></button>
+            </div>
+            <form id="edit-user-form" novalidate>
+                <h3 id="edit-user-title" class="modal-title">ویرایش کاربر</h3>
+                <div class="form-group">
+                    <label for="edit-user-name">نام و نام خانوادگی <span class="req">*</span></label>
+                    <input type="text" id="edit-user-name" required maxlength="80" autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="edit-user-username">کد ملی <small>(نام کاربری)</small> <span class="req">*</span></label>
+                    <input type="text" id="edit-user-username" required maxlength="10" inputmode="numeric" dir="ltr" autocomplete="off" spellcheck="false" placeholder="کد ملی ۱۰ رقمی">
+                    <p id="edit-user-username-hint" class="field-hint hidden">نام کاربری حساب اصلی مدیر سامانه تغییر نمی‌کند.</p>
+                </div>
+                <div class="form-group">
+                    <label for="edit-user-role">نقش <span class="req">*</span></label>
+                    <select id="edit-user-role" required></select>
+                    <p id="edit-user-role-hint" class="field-hint hidden">نقش این حساب تغییر نمی‌کند تا سامانه بی‌مدیر نماند.</p>
+                </div>
+                <div id="edit-user-honorary" class="hidden">
+                    <div class="form-group">
+                        <label for="edit-user-caravan">کاروان</label>
+                        <select id="edit-user-caravan"></select>
+                    </div>
+                    <div id="edit-user-gender-group" class="form-group hidden">
+                        <label for="edit-user-gender">جنسیت <span class="req">*</span></label>
+                        <select id="edit-user-gender"></select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-user-phone">شماره همراه <small>(اختیاری)</small></label>
+                    <input type="tel" id="edit-user-phone" maxlength="20" dir="ltr" inputmode="tel" placeholder="0912xxxxxxx">
+                </div>
+                <div class="form-group">
+                    <label for="edit-user-email">ایمیل <small>(اختیاری)</small></label>
+                    <input type="email" id="edit-user-email" maxlength="100" dir="ltr" autocomplete="off">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check"></use></svg>ذخیره تغییرات</button>
+                    <button type="button" class="btn btn-outline" data-close-user>انصراف</button>
+                </div>
+            </form>
         </div>
     </div>
 

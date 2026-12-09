@@ -27,6 +27,26 @@ const systemAdmin = {
             if (btn.dataset.action === 'generate-password') this.generatePassword();
             if (btn.dataset.action === 'copy-account') this.copyAccount(btn);
             if (btn.dataset.action === 'rename-user') this.renameUser(btn.dataset.user, btn);
+            if (btn.dataset.action === 'edit-user') this.openEdit(btn.dataset.user);
+            if (btn.dataset.action === 'delete-user') this.deleteUser(btn.dataset.user, btn);
+            if (btn.dataset.action === 'disable-user') this.setStatus(btn.dataset.user, true, btn);
+            if (btn.dataset.action === 'enable-user') this.setStatus(btn.dataset.user, false, btn);
+        });
+
+        fillSelect(document.getElementById('edit-user-role'), ROLE_NAMES, { value: '', label: 'انتخاب کنید' });
+        fillSelect(document.getElementById('edit-user-gender'), GENDER_LABELS, { value: '', label: 'انتخاب کنید' });
+        const modal = document.getElementById('user-modal');
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal || e.target.closest('[data-close-user]')) this.closeEdit();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !modal.classList.contains('hidden')) this.closeEdit();
+        });
+        document.getElementById('edit-user-role').addEventListener('change', () => this.updateEditFields());
+        document.getElementById('edit-user-caravan').addEventListener('change', () => this.updateEditFields());
+        document.getElementById('edit-user-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.saveEdit();
         });
 
         document.querySelectorAll('[data-region-form]').forEach(form => {
@@ -163,6 +183,128 @@ const systemAdmin = {
         }
     },
 
+    // ---------- Edit, delete, disable ----------
+
+    // The account "admin" and your own account keep their role and cannot be deleted or disabled
+    isProtected(u) {
+        return u.username === 'admin' || (auth.currentUser && u.id === auth.currentUser.id);
+    },
+
+    openEdit(id) {
+        const u = this.users.find(x => x.id === id);
+        if (!u) return;
+        this.editing = u;
+        const prot = this.isProtected(u);
+        const legacy = u.username === 'admin';
+        document.getElementById('edit-user-title').textContent = `ویرایش «${u.name}»`;
+        document.getElementById('edit-user-name').value = u.name;
+        const uname = document.getElementById('edit-user-username');
+        uname.value = u.username;
+        uname.disabled = legacy;
+        document.getElementById('edit-user-username-hint').classList.toggle('hidden', !legacy);
+        const role = document.getElementById('edit-user-role');
+        role.value = u.role;
+        role.disabled = prot;
+        document.getElementById('edit-user-role-hint').classList.toggle('hidden', !prot);
+        fillSelect(document.getElementById('edit-user-caravan'),
+            Object.fromEntries(this.caravans.map(c => [c.id, `${c.name} — ${c.province}`])),
+            { value: '', label: 'بدون کاروان' });
+        document.getElementById('edit-user-caravan').value = u.caravanId || '';
+        document.getElementById('edit-user-gender').value = u.gender || '';
+        document.getElementById('edit-user-phone').value = u.phone || '';
+        document.getElementById('edit-user-email').value = u.email || '';
+        this.updateEditFields();
+        document.getElementById('user-modal').classList.remove('hidden');
+        document.getElementById('edit-user-name').focus();
+    },
+
+    closeEdit() {
+        document.getElementById('user-modal').classList.add('hidden');
+        this.editing = null;
+    },
+
+    updateEditFields() {
+        const honorary = document.getElementById('edit-user-role').value === 'honorary';
+        const withCaravan = honorary && document.getElementById('edit-user-caravan').value !== '';
+        document.getElementById('edit-user-honorary').classList.toggle('hidden', !honorary);
+        document.getElementById('edit-user-gender-group').classList.toggle('hidden', !withCaravan);
+        document.getElementById('edit-user-gender').required = withCaravan;
+    },
+
+    async saveEdit() {
+        const u = this.editing;
+        const form = document.getElementById('edit-user-form');
+        if (!u || !form.reportValidity()) return;
+        const username = document.getElementById('edit-user-username').value.trim();
+        if (u.username !== 'admin' && !validateNationalId(username)) {
+            auth.showToast('کد ملی وارد شده معتبر نیست؛ کد ملی ۱۰ رقمی فرد را وارد کنید.', 'error');
+            return;
+        }
+        const data = {
+            name: document.getElementById('edit-user-name').value.trim(),
+            username,
+            role: document.getElementById('edit-user-role').value,
+            phone: document.getElementById('edit-user-phone').value.trim(),
+            email: document.getElementById('edit-user-email').value.trim()
+        };
+        if (data.role === 'honorary') {
+            data.caravanId = document.getElementById('edit-user-caravan').value;
+            data.gender = data.caravanId ? document.getElementById('edit-user-gender').value : '';
+        }
+        auth.setBusy(form, true);
+        try {
+            await api.updateUser(u.id, data);
+            auth.showToast(`اطلاعات «${data.name}» ذخیره شد.`);
+            this.closeEdit();
+            await this.loadUsers();
+        } catch (e) {
+            auth.showToast(e.message, 'error');
+        } finally {
+            auth.setBusy(form, false);
+        }
+    },
+
+    async deleteUser(id, btn) {
+        const u = this.users.find(x => x.id === id);
+        if (!u || !confirm(`حساب «${u.name}» برای همیشه حذف شود؟ این کار برگشت‌پذیر نیست.`)) return;
+        btn.disabled = true;
+        try {
+            await api.deleteUser(id);
+            auth.showToast(`حساب «${u.name}» حذف شد.`);
+            await this.loadUsers();
+        } catch (e) {
+            auth.showToast(e.message, 'error');
+            btn.disabled = false;
+        }
+    },
+
+    async setStatus(id, disabled, btn) {
+        const u = this.users.find(x => x.id === id);
+        if (!u) return;
+        if (disabled && !confirm(`حساب «${u.name}» غیرفعال شود؟ این فرد فوراً از سامانه خارج می‌شود و تا وقتی دوباره فعالش نکنید نمی‌تواند وارد شود. سابقه‌اش باقی می‌ماند.`)) return;
+        btn.disabled = true;
+        try {
+            await api.setUserStatus(id, disabled);
+            auth.showToast(disabled ? `حساب «${u.name}» غیرفعال شد.` : `حساب «${u.name}» دوباره فعال شد.`);
+            await this.loadUsers();
+        } catch (e) {
+            auth.showToast(e.message, 'error');
+            btn.disabled = false;
+        }
+    },
+
+    userActions(u) {
+        const esc = v => dashboard.escapeHtml(v);
+        const id = esc(u.id);
+        const buttons = [`<button type="button" class="btn btn-outline btn-small" data-action="edit-user" data-user="${id}">${icon('pencil')}ویرایش</button>`];
+        if (!this.isProtected(u)) {
+            if (u.disabled) buttons.push(`<button type="button" class="btn btn-outline btn-small" data-action="enable-user" data-user="${id}">فعال کردن</button>`);
+            else if (u.activity > 0) buttons.push(`<button type="button" class="btn btn-outline btn-small btn-warn" data-action="disable-user" data-user="${id}" title="این کاربر در سامانه سابقه دارد؛ حذف نمی‌شود">غیرفعال کردن</button>`);
+            else buttons.push(`<button type="button" class="btn btn-outline btn-small btn-danger-outline" data-action="delete-user" data-user="${id}">حذف</button>`);
+        }
+        return `<div class="user-actions">${buttons.join('')}</div>`;
+    },
+
     renderUsers() {
         const esc = v => dashboard.escapeHtml(v);
         const tbody = document.getElementById('users-table-body');
@@ -174,12 +316,12 @@ const systemAdmin = {
             .join('');
 
         if (this.users.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">کاربری ثبت نشده است.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">کاربری ثبت نشده است.</td></tr>';
             return;
         }
         tbody.innerHTML = this.users.map(u => `
-            <tr>
-                <td><strong>${esc(u.name)}</strong></td>
+            <tr class="${u.disabled ? 'is-disabled' : ''}">
+                <td><strong>${esc(u.name)}</strong>${u.disabled ? ' <span class="status-off">غیرفعال</span>' : ''}</td>
                 <td>${u.needsNationalId
                     ? `<span dir="ltr" class="code-cell">${esc(u.username)}</span>
                        <div class="rename-row">
@@ -191,6 +333,7 @@ const systemAdmin = {
                 <td>${u.caravan ? `${esc(u.caravan)}${u.gender ? ` <small>· ${esc(GENDER_LABELS[u.gender] || '')}</small>` : ''}` : '<span class="muted">—</span>'}</td>
                 <td dir="ltr">${u.phone ? esc(u.phone) : '<span class="muted">—</span>'}</td>
                 <td>${u.baleLinked ? `<span class="count-chip is-full">${icon('check')}وصل</span>` : '<span class="muted">—</span>'}</td>
+                <td>${this.userActions(u)}</td>
             </tr>`).join('');
         labelCells(tbody);
         const pending = this.users.filter(u => u.needsNationalId).length;

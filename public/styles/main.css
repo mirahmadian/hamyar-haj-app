@@ -2538,3 +2538,19 @@ label small { font-weight: 400; color: var(--text-3); }
     .main-content { margin: 0; padding: 0; }
     body { background: #fff; }
 }
+
+/* ---------- Users: edit, delete, disable ---------- */
+.user-actions { display: flex; flex-wrap: wrap; gap: 0.375rem; }
+.user-actions .btn { white-space: nowrap; }
+.btn-danger-outline { color: var(--danger-fg); border-color: var(--danger); }
+.btn-danger-outline:hover { background: var(--danger-bg); }
+.btn-warn { color: var(--pending-fg); border-color: var(--pending-dot); }
+.btn-warn:hover { background: var(--pending-bg); }
+.status-off {
+    display: inline-block; margin-inline-start: 0.375rem; padding: 0.0625rem 0.5rem; border-radius: 999px;
+    background: var(--danger-bg); color: var(--danger-fg); font-size: 0.75rem; font-weight: 600;
+}
+tr.is-disabled td { color: var(--text-2); }
+tr.is-disabled td strong { text-decoration: line-through; text-decoration-thickness: 1px; }
+.modal-title { margin: 0 0 1rem; font-size: 1.125rem; }
+#user-modal .modal-content { max-width: 32rem; }
