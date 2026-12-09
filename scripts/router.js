@@ -44,6 +44,8 @@ const router = {
             if (view === 'import' && window.importer) importer.load();
             if (view === 'users' && window.systemAdmin) systemAdmin.loadUsers();
             if (view === 'regions' && window.systemAdmin) systemAdmin.loadRegions();
+            if (view === 'permissions' && window.permissionsPage) permissionsPage.load();
+            if (view === 'backup' && window.backupPage) backupPage.load();
 
             // Update nav links
             navLinks.forEach(link => {

@@ -34,11 +34,42 @@ const DEPARTMENT_LABELS = {
     regional: 'بازرس منطقه'
 };
 
-// Every role, as the system admin picks it for a new account
-const ROLE_NAMES = Object.assign({ admin: 'مدیر سامانه' }, DEPARTMENT_LABELS, { honorary: 'همکار افتخاری' });
+// Every role an account can have
+const ROLE_NAMES = Object.assign({ superadmin: 'مدیر ارشد سامانه', admin: 'مدیر سامانه' }, DEPARTMENT_LABELS, { honorary: 'همکار افتخاری' });
 
-// Roles that see and manage all reports, caravans and invites
-const MANAGER_ROLES = ['admin', 'coordinator'];
+// Roles only the super admin gives or edits
+const TOP_ROLES = ['superadmin', 'admin'];
+
+// Roles that usually sign in from the management panel address
+const MANAGER_ROLES = ['superadmin', 'admin', 'coordinator'];
+
+// What an account may do beyond its role's own work (keep in sync with the worker)
+const PERMISSION_LABELS = {
+    dashboard: 'داشبورد مدیریتی',
+    reports_all: 'دیدن همه گزارش‌ها',
+    reports_manage: 'ارجاع، تغییر وضعیت و پاسخ به همه گزارش‌ها',
+    caravans: 'کاروان‌ها، همکاران و کدهای دعوت',
+    import: 'ورود همکاران از اکسل',
+    users: 'ساخت و ویرایش کاربران',
+    regions: 'مناطق مکه و مدینه',
+    backup: 'پشتیبان‌گیری از سامانه'
+};
+
+const PERMISSION_HINTS = {
+    dashboard: 'نمودارها و آمار کلی گزارش‌ها و پوشش کاروان‌ها',
+    reports_all: 'همه گزارش‌ها را می‌بیند، نه فقط آنچه به او ارجاع شده',
+    reports_manage: 'هر گزارشی را ارجاع می‌دهد، وضعیتش را عوض می‌کند و پاسخ می‌نویسد',
+    caravans: 'ساخت کاروان، کد دعوت و وصل کردن همکاران به کاروان',
+    import: 'ساخت گروهی کاروان و کد دعوت از فایل اکسل',
+    users: 'ساخت، ویرایش و غیرفعال کردن حساب‌ها (به‌جز مدیران)',
+    regions: 'تعریف مناطق مکه و مدینه برای فرم گزارش',
+    backup: 'دریافت فایل پشتیبان کامل از همه داده‌ها'
+};
+
+// Whether the signed-in account has a permission (the super admin has them all)
+function hasPerm(perm, user = window.auth && auth.currentUser) {
+    return !!user && (user.superadmin || (user.permissions || []).includes(perm));
+}
 
 const CATEGORY_LABELS = {
     process: 'تخلف یا ایراد فرآیندی',

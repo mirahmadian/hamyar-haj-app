@@ -32,9 +32,9 @@ const auth = {
 
     },
 
-    // In the management panel only the admin and the coordinator may sign in
+    // In the management panel only accounts with at least one management permission may sign in
     allowedHere(user) {
-        return !this.adminPanel || MANAGER_ROLES.includes(user.type);
+        return !this.adminPanel || user.superadmin || (user.permissions || []).length > 0;
     },
 
     setupEventListeners() {

@@ -43,20 +43,21 @@ const dashboard = {
         return user ? user.type : null;
     },
 
-    isManager(role = this.getRole()) {
-        return MANAGER_ROLES.includes(role);
+    // Sees every report (by permission, not by role)
+    isManager() {
+        return hasPerm('reports_all');
     },
 
-    // Department officers (the coordinator is a manager, not an officer)
+    // Roles that receive referred reports
     isOfficer(role = this.getRole()) {
-        return role !== 'coordinator' && Object.prototype.hasOwnProperty.call(DEPARTMENT_LABELS, role);
+        return Object.prototype.hasOwnProperty.call(DEPARTMENT_LABELS, role);
     },
 
     // Reports the current user is allowed to see
     visibleReports() {
         const user = auth.getCurrentUser();
         if (!user) return [];
-        if (this.isManager(user.type)) return this.reports;
+        if (this.isManager()) return this.reports;
         if (user.type === 'honorary') return this.reports.filter(r => r.createdBy === user.id);
         if (this.isOfficer(user.type)) return this.reports.filter(r => r.assignedTo === user.type);
         return [];
@@ -66,13 +67,23 @@ const dashboard = {
     applyRole() {
         const role = this.getRole();
         if (!role) return;
-        const roleGroup = this.isManager(role) ? 'manager' : this.isOfficer(role) ? 'officer' : role;
+        const roleGroup = this.isManager() ? 'manager' : this.isOfficer(role) ? 'officer' : role;
 
-        document.querySelectorAll('[data-roles]').forEach(el => {
-            const roles = el.dataset.roles.split(/\s+/);
-            const allowed = roles.includes(role)
-                || (roles.includes('officer') && this.isOfficer(role))
-                || (roles.includes('manager') && this.isManager(role));
+        // data-roles: shown to these roles; data-perm: shown with any of these permissions ("any" = any at all)
+        document.querySelectorAll('[data-roles], [data-perm]').forEach(el => {
+            let allowed = false;
+            if (el.dataset.roles) {
+                const roles = el.dataset.roles.split(/\s+/);
+                allowed = roles.includes(role)
+                    || (roles.includes('officer') && this.isOfficer(role) && !this.isManager())
+                    || (roles.includes('manager') && this.isManager());
+            }
+            if (!allowed && el.dataset.perm) {
+                const user = auth.getCurrentUser();
+                allowed = el.dataset.perm.split(/\s+/).some(p => p === 'superadmin' ? !!(user && user.superadmin)
+                    : p === 'any' ? !!(user && (user.superadmin || (user.permissions || []).length))
+                    : hasPerm(p));
+            }
             el.classList.toggle('hidden', !allowed);
         });
 
@@ -86,9 +97,12 @@ const dashboard = {
         }
     },
 
-    // Managers start on the management dashboard, everyone else on home
+    // The management dashboard if allowed, home for staff and officers, otherwise the first page the account may open
     homeView() {
-        return this.isManager() ? 'admin' : 'home';
+        if (hasPerm('dashboard')) return 'admin';
+        if (this.canView('home')) return 'home';
+        const first = document.querySelector('.sidebar .nav-link[data-view]:not(.hidden)');
+        return first ? first.dataset.view : 'home';
     },
 
     canView(view) {

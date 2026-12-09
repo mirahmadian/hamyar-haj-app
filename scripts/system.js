@@ -11,7 +11,6 @@ const systemAdmin = {
         if (this.bound) return;
         this.bound = true;
 
-        fillSelect(document.getElementById('new-user-role'), ROLE_NAMES, { value: '', label: 'انتخاب کنید' });
         fillSelect(document.getElementById('new-user-gender'), GENDER_LABELS, { value: '', label: 'انتخاب کنید' });
 
         document.getElementById('user-form').addEventListener('submit', (e) => {
@@ -19,6 +18,12 @@ const systemAdmin = {
             this.createUser();
         });
         document.getElementById('new-user-role').addEventListener('change', () => this.updateRoleFields());
+        document.querySelectorAll('[data-perm-box] [data-perm-custom]').forEach(box => {
+            box.addEventListener('change', () => {
+                const fieldset = box.closest('[data-perm-box]');
+                this.renderPermBox(fieldset, fieldset.dataset.role, box.checked ? this.checkedPerms(fieldset) : null);
+            });
+        });
         document.getElementById('new-user-caravan').addEventListener('change', () => this.updateRoleFields());
 
         document.getElementById('view-users').addEventListener('click', (e) => {
@@ -33,7 +38,6 @@ const systemAdmin = {
             if (btn.dataset.action === 'enable-user') this.setStatus(btn.dataset.user, false, btn);
         });
 
-        fillSelect(document.getElementById('edit-user-role'), ROLE_NAMES, { value: '', label: 'انتخاب کنید' });
         fillSelect(document.getElementById('edit-user-gender'), GENDER_LABELS, { value: '', label: 'انتخاب کنید' });
         const modal = document.getElementById('user-modal');
         modal.addEventListener('click', (e) => {
@@ -65,10 +69,23 @@ const systemAdmin = {
 
     async loadUsers() {
         this.bindEvents();
+        this.superadmin = !!(auth.currentUser && auth.currentUser.superadmin);
+        // Only the super admin gives the admin roles
+        const roles = Object.fromEntries(Object.entries(ROLE_NAMES).filter(([r]) => this.superadmin || !TOP_ROLES.includes(r)));
+        ['new-user-role', 'edit-user-role'].forEach(id => {
+            const select = document.getElementById(id);
+            const keep = select.value;
+            fillSelect(select, roles, { value: '', label: 'انتخاب کنید' });
+            select.value = keep;
+        });
         try {
-            const [{ users }, { caravans }] = await Promise.all([api.listUsers(), api.listCaravans()]);
+            const [{ users, canManageTop }, { caravans }, perms] = await Promise.all([
+                api.listUsers(), api.listCaravans(), this.superadmin ? api.getPermissions() : null
+            ]);
             this.users = users;
+            this.canManageTop = canManageTop;
             this.caravans = caravans;
+            if (perms) this.roleDefaults = perms.defaults;
         } catch (e) {
             auth.showToast(e.message, 'error');
         }
@@ -89,7 +106,37 @@ const systemAdmin = {
         document.getElementById('new-user-honorary').classList.toggle('hidden', !honorary);
         document.getElementById('new-user-gender-group').classList.toggle('hidden', !withCaravan);
         document.getElementById('new-user-gender').required = withCaravan;
+        const box = document.getElementById('new-user-perms');
+        const custom = box.querySelector('[data-perm-custom]').checked;
+        this.renderPermBox(box, role, custom ? this.checkedPerms(box) : null);
+    },
 
+    // ---------- Permissions of one account (super admin) ----------
+
+    checkedPerms(box) {
+        return [...box.querySelectorAll('[data-perm-key]:checked')].map(c => c.dataset.permKey);
+    },
+
+    // custom: the account's own list, or null to follow its role's defaults
+    renderPermBox(box, role, custom) {
+        box.dataset.role = role || '';
+        const show = this.superadmin && !!role && role !== 'superadmin' && !!this.roleDefaults;
+        box.classList.toggle('hidden', !show);
+        if (!show) return;
+        const defaults = this.roleDefaults[role] || [];
+        const list = custom || defaults;
+        box.querySelector('[data-perm-custom]').checked = !!custom;
+        box.querySelector('[data-perm-hint]').textContent = custom
+            ? 'این حساب دسترسی‌های خودش را دارد و از پیش‌فرض نقش پیروی نمی‌کند.'
+            : `پیرو پیش‌فرض نقش «${ROLE_NAMES[role]}» (از صفحه «دسترسی‌ها» تغییر می‌کند). برای تعیین دسترسی جدا، تیک بالا را بزنید.`;
+        box.querySelector('[data-perm-checks]').innerHTML = Object.entries(PERMISSION_LABELS).map(([key, label]) => `
+            <label class="perm-check"><input type="checkbox" data-perm-key="${key}"${list.includes(key) ? ' checked' : ''}${custom ? '' : ' disabled'}>
+                <span>${dashboard.escapeHtml(label)}</span></label>`).join('');
+    },
+
+    permsValue(box) {
+        if (box.classList.contains('hidden')) return undefined;
+        return box.querySelector('[data-perm-custom]').checked ? this.checkedPerms(box) : null;
     },
 
     generatePassword() {
@@ -123,12 +170,15 @@ const systemAdmin = {
             data.caravanId = document.getElementById('new-user-caravan').value;
             data.gender = data.caravanId ? document.getElementById('new-user-gender').value : '';
         }
+        const perms = this.permsValue(document.getElementById('new-user-perms'));
+        if (perms) data.permissions = perms;
 
         auth.setBusy(form, true);
         try {
             const { user } = await api.createUser(data);
             this.lastCreated = { ...user, password: data.password };
             form.reset();
+            document.querySelector('#new-user-perms [data-perm-custom]').checked = false;
             document.getElementById('new-user-password').type = 'password';
             this.updateRoleFields();
             this.showAccount();
@@ -213,6 +263,8 @@ const systemAdmin = {
         document.getElementById('edit-user-gender').value = u.gender || '';
         document.getElementById('edit-user-phone').value = u.phone || '';
         document.getElementById('edit-user-email').value = u.email || '';
+        document.getElementById('edit-user-password').value = '';
+        this.editPerms = u.customPermissions;
         this.updateEditFields();
         document.getElementById('user-modal').classList.remove('hidden');
         document.getElementById('edit-user-name').focus();
@@ -220,6 +272,7 @@ const systemAdmin = {
 
     closeEdit() {
         document.getElementById('user-modal').classList.add('hidden');
+        document.getElementById('edit-user-perms').dataset.role = '';
         this.editing = null;
     },
 
@@ -229,6 +282,10 @@ const systemAdmin = {
         document.getElementById('edit-user-honorary').classList.toggle('hidden', !honorary);
         document.getElementById('edit-user-gender-group').classList.toggle('hidden', !withCaravan);
         document.getElementById('edit-user-gender').required = withCaravan;
+        const box = document.getElementById('edit-user-perms');
+        const role = document.getElementById('edit-user-role').value;
+        const custom = box.dataset.role ? (box.querySelector('[data-perm-custom]').checked ? this.checkedPerms(box) : null) : this.editPerms;
+        this.renderPermBox(box, role, custom);
     },
 
     async saveEdit() {
@@ -245,8 +302,14 @@ const systemAdmin = {
             username,
             role: document.getElementById('edit-user-role').value,
             phone: document.getElementById('edit-user-phone').value.trim(),
-            email: document.getElementById('edit-user-email').value.trim()
+            email: document.getElementById('edit-user-email').value.trim(),
+            password: document.getElementById('edit-user-password').value
         };
+        if (data.password && data.password.length < 6) {
+            auth.showToast('رمز عبور تازه باید حداقل ۶ نویسه باشد.', 'error');
+            return;
+        }
+        const perms = this.permsValue(document.getElementById('edit-user-perms'));
         if (data.role === 'honorary') {
             data.caravanId = document.getElementById('edit-user-caravan').value;
             data.gender = data.caravanId ? document.getElementById('edit-user-gender').value : '';
@@ -254,7 +317,10 @@ const systemAdmin = {
         auth.setBusy(form, true);
         try {
             await api.updateUser(u.id, data);
-            auth.showToast(`اطلاعات «${data.name}» ذخیره شد.`);
+            if (perms !== undefined && JSON.stringify(perms) !== JSON.stringify(u.customPermissions)) {
+                await api.setUserPermissions(u.id, perms);
+            }
+            auth.showToast(data.password ? `اطلاعات «${data.name}» ذخیره شد و رمز تازه فعال است.` : `اطلاعات «${data.name}» ذخیره شد.`);
             this.closeEdit();
             await this.loadUsers();
         } catch (e) {
@@ -296,6 +362,7 @@ const systemAdmin = {
     userActions(u) {
         const esc = v => dashboard.escapeHtml(v);
         const id = esc(u.id);
+        if (TOP_ROLES.includes(u.role) && !this.canManageTop) return '<span class="muted">فقط مدیر ارشد</span>';
         const buttons = [`<button type="button" class="btn btn-outline btn-small" data-action="edit-user" data-user="${id}">${icon('pencil')}ویرایش</button>`];
         if (!this.isProtected(u)) {
             if (u.disabled) buttons.push(`<button type="button" class="btn btn-outline btn-small" data-action="enable-user" data-user="${id}">فعال کردن</button>`);
@@ -316,7 +383,7 @@ const systemAdmin = {
             .join('');
 
         if (this.users.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">کاربری ثبت نشده است.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="9" class="empty-cell">کاربری ثبت نشده است.</td></tr>';
             return;
         }
         tbody.innerHTML = this.users.map(u => `
@@ -330,9 +397,13 @@ const systemAdmin = {
                        </div>`
                     : `<span dir="ltr" class="code-cell">${esc(u.username)}</span>`}</td>
                 <td><span class="role-badge role-${esc(u.role)}">${esc(ROLE_NAMES[u.role] || u.role)}</span></td>
+                <td>${this.permsCell(u)}</td>
                 <td>${u.caravan ? `${esc(u.caravan)}${u.gender ? ` <small>· ${esc(GENDER_LABELS[u.gender] || '')}</small>` : ''}` : '<span class="muted">—</span>'}</td>
                 <td dir="ltr">${u.phone ? esc(u.phone) : '<span class="muted">—</span>'}</td>
                 <td>${u.baleLinked ? `<span class="count-chip is-full">${icon('check')}وصل</span>` : '<span class="muted">—</span>'}</td>
+                <td>${u.lastLogin
+                    ? `${esc(dashboard.formatDate(u.lastLogin.at, true))}<div class="last-login"><small>${esc(u.lastLogin.os)}</small>${u.lastLogin.ip ? ` <small dir="ltr" class="code-cell">${esc(u.lastLogin.ip)}</small>` : ''}</div>`
+                    : '<span class="muted">هنوز وارد نشده</span>'}</td>
                 <td>${this.userActions(u)}</td>
             </tr>`).join('');
         labelCells(tbody);
@@ -340,6 +411,16 @@ const systemAdmin = {
         const note = document.getElementById('users-note');
         note.classList.toggle('hidden', pending === 0);
         note.textContent = `${pending.toLocaleString('fa-IR')} حساب قدیمی هنوز به‌جای کد ملی نام کاربری دارد. کد ملی هر کدام را در جدول ثبت کنید؛ از آن پس با کد ملی وارد می‌شوند.`;
+    },
+
+    permsCell(u) {
+        const esc = v => dashboard.escapeHtml(v);
+        if (u.role === 'superadmin') return '<span class="count-chip is-full">همه دسترسی‌ها</span>';
+        const list = u.permissions || [];
+        const tag = u.customPermissions ? ' <span class="perm-tag">سفارشی</span>' : '';
+        if (!list.length) return `<span class="muted">—</span>${tag}`;
+        const names = list.map(p => PERMISSION_LABELS[p] || p);
+        return `<span class="perm-count" title="${esc(names.join('، '))}">${list.length.toLocaleString('fa-IR')} دسترسی</span>${tag}`;
     },
 
     // Older accounts: replace the username with the person's national ID

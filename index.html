@@ -218,22 +218,25 @@
             <nav class="sidebar-nav">
                 <div class="nav-section">
                     <h3>پنل اصلی</h3>
-                    <a href="#" class="nav-link hidden" data-view="admin" data-roles="manager"><svg class="icon"><use href="#i-layout-dashboard"></use></svg><span class="nav-label">داشبورد مدیریتی</span></a>
+                    <a href="#" class="nav-link hidden" data-view="admin" data-perm="dashboard"><svg class="icon"><use href="#i-layout-dashboard"></use></svg><span class="nav-label">داشبورد مدیریتی</span></a>
                     <a href="#" class="nav-link active" data-view="home" data-roles="honorary officer"><svg class="icon"><use href="#i-house"></use></svg><span class="nav-label">داشبورد</span></a>
                     <a href="#" class="nav-link" data-view="honorary" data-roles="honorary"><svg class="icon"><use href="#i-file-plus"></use></svg><span class="nav-label">ثبت گزارش</span></a>
                     <a href="#" class="nav-link" data-view="reports"><svg class="icon"><use href="#i-files"></use></svg><span class="nav-label" id="nav-reports">گزارش‌ها</span><span class="nav-count hidden" id="nav-reports-count"></span></a>
-                    <a href="#" class="nav-link hidden" data-view="team" data-roles="manager"><svg class="icon"><use href="#i-users"></use></svg><span class="nav-label">کاروان‌ها و همکاران</span></a>
-                    <a href="#" class="nav-link hidden" data-view="import" data-roles="manager"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg><span class="nav-label">ورود همکاران از اکسل</span></a>
+                    <a href="#" class="nav-link hidden" data-view="team" data-perm="caravans"><svg class="icon"><use href="#i-users"></use></svg><span class="nav-label">کاروان‌ها و همکاران</span></a>
+                    <a href="#" class="nav-link hidden" data-view="import" data-perm="import"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg><span class="nav-label">ورود همکاران از اکسل</span></a>
                 </div>
 
-                <div class="nav-section hidden" data-roles="admin">
+                <div class="nav-section hidden" data-perm="users regions backup superadmin">
                     <h3>مدیریت سامانه</h3>
-                    <a href="#" class="nav-link" data-view="users" data-roles="admin"><svg class="icon"><use href="#i-user-plus"></use></svg><span class="nav-label">کاربران سامانه</span></a>
-                    <a href="#" class="nav-link" data-view="regions" data-roles="admin"><svg class="icon"><use href="#i-map"></use></svg><span class="nav-label">مناطق مکه و مدینه</span></a>
+                    <a href="#" class="nav-link hidden" data-view="users" data-perm="users"><svg class="icon"><use href="#i-user-plus"></use></svg><span class="nav-label">کاربران سامانه</span></a>
+                    <a href="#" class="nav-link hidden" data-view="permissions" data-perm="superadmin"><svg class="icon"><use href="#i-shield-check"></use></svg><span class="nav-label">دسترسی‌ها</span></a>
+                    <a href="#" class="nav-link hidden" data-view="regions" data-perm="regions"><svg class="icon"><use href="#i-map"></use></svg><span class="nav-label">مناطق مکه و مدینه</span></a>
+                    <a href="#" class="nav-link hidden" data-view="backup" data-perm="backup"><svg class="icon"><use href="#i-download"></use></svg><span class="nav-label">پشتیبان‌گیری</span></a>
                 </div>
 
                 <div class="nav-section">
                     <h3>اطلاع‌رسانی</h3>
+                    <a href="#" class="nav-link hidden" data-view="guide" data-perm="any"><svg class="icon"><use href="#i-info"></use></svg><span class="nav-label">راهنمای کامل پنل مدیریت</span></a>
                     <a href="#" class="nav-link" data-view="education"><svg class="icon"><use href="#i-book-open"></use></svg><span class="nav-label">راهنما و سوالات متداول</span></a>
                 </div>
 
@@ -291,8 +294,8 @@
                         <p>نمای کلی گزارش‌ها، مسئولین و پوشش کاروان‌ها</p>
                     </div>
                     <div class="hero-actions">
-                        <button type="button" class="btn btn-light" data-go="import"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg>ورود از اکسل</button>
-                        <button type="button" class="btn btn-light" data-go="team"><svg class="icon"><use href="#i-user-plus"></use></svg>کاروان و دعوت</button>
+                        <button type="button" class="btn btn-light hidden" data-perm="import" data-go="import"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg>ورود از اکسل</button>
+                        <button type="button" class="btn btn-light hidden" data-perm="caravans" data-go="team"><svg class="icon"><use href="#i-user-plus"></use></svg>کاروان و دعوت</button>
                         <button type="button" class="btn btn-light btn-icon-only" id="admin-refresh" aria-label="به‌روزرسانی" title="به‌روزرسانی"><svg class="icon"><use href="#i-refresh-cw"></use></svg></button>
                     </div>
                 </div>
@@ -387,7 +390,7 @@
 
                 <div id="my-caravan" class="panel-card my-caravan hidden" data-roles="honorary"></div>
 
-                <div class="panel-card hidden" data-roles="manager">
+                <div class="panel-card hidden" data-perm="reports_all">
                     <div class="panel-head"><h3>وضعیت گزارش‌ها به تفکیک مسئول</h3></div>
                     <div class="table-wrapper">
                         <table class="summary-table table-cards table-compact">
@@ -530,7 +533,7 @@
                             <option value="answered">پاسخ داده شد</option>
                         </select>
                     </div>
-                    <div class="filter-group hidden" data-roles="manager">
+                    <div class="filter-group hidden" data-perm="reports_all">
                         <label for="filter-department">مسئول</label>
                         <select id="filter-department"></select>
                     </div>
@@ -747,6 +750,12 @@
                             <label for="new-user-phone">شماره همراه <small>(اختیاری)</small></label>
                             <input type="tel" id="new-user-phone" maxlength="20" dir="ltr" inputmode="tel" placeholder="0912xxxxxxx">
                         </div>
+                        <fieldset id="new-user-perms" class="perm-box hidden" data-perm-box="new">
+                            <legend>دسترسی‌ها</legend>
+                            <label class="perm-mode"><input type="checkbox" data-perm-custom> دسترسی سفارشی برای این حساب</label>
+                            <p class="field-hint" data-perm-hint></p>
+                            <div class="perm-checks" data-perm-checks></div>
+                        </fieldset>
                         <button type="submit" class="btn btn-primary btn-block"><svg class="icon"><use href="#i-user-plus"></use></svg>ساخت حساب</button>
 
                         <div id="user-result" class="invite-result hidden" aria-live="polite">
@@ -763,7 +772,7 @@
                         <div class="table-wrapper">
                             <table class="summary-table table-cards">
                                 <thead>
-                                    <tr><th>نام</th><th>کد ملی / نام کاربری</th><th>نقش</th><th>کاروان</th><th>شماره همراه</th><th>بله</th><th></th></tr>
+                                    <tr><th>نام</th><th>کد ملی / نام کاربری</th><th>نقش</th><th>دسترسی‌ها</th><th>کاروان</th><th>شماره همراه</th><th>بله</th><th>آخرین ورود</th><th></th></tr>
                                 </thead>
                                 <tbody id="users-table-body"></tbody>
                             </table>
@@ -796,6 +805,244 @@
                         </form>
                         <ul class="region-list" id="regions-madinah"></ul>
                     </div>
+                </div>
+            </section>
+
+            <!-- Super admin: permissions of each role for new accounts -->
+            <section id="view-permissions" class="view hidden">
+                <div class="view-header">
+                    <h2><svg class="icon"><use href="#i-shield-check"></use></svg>دسترسی‌ها</h2>
+                    <p>تعیین کنید هر نقش به‌طور پیش‌فرض به کدام بخش‌های سامانه دسترسی داشته باشد. هر حساب جدیدی که می‌سازید همین دسترسی‌ها را می‌گیرد، مگر اینکه هنگام ساخت یا در «ویرایش» کاربر، برایش دسترسی سفارشی تعیین کنید.</p>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-sliders-horizontal"></use></svg>پیش‌فرض دسترسی هر نقش</h3></div>
+                    <p class="perm-note">شما به‌عنوان <strong>مدیر ارشد سامانه</strong> همیشه همه دسترسی‌ها را دارید و فقط شما می‌توانید دسترسی‌ها را تغییر دهید، به کسی نقش «مدیر سامانه» بدهید یا حساب مدیران را ویرایش کنید. تغییر پیش‌فرض‌ها روی همه حساب‌هایی که دسترسی سفارشی ندارند هم فوراً اعمال می‌شود.</p>
+                    <div class="table-wrapper">
+                        <table class="summary-table perm-table">
+                            <thead id="perm-table-head"></thead>
+                            <tbody id="perm-table-body"></tbody>
+                        </table>
+                    </div>
+                    <div class="perm-actions">
+                        <button type="button" class="btn btn-primary" id="perm-save"><svg class="icon"><use href="#i-check"></use></svg>ذخیره پیش‌فرض‌ها</button>
+                        <button type="button" class="btn btn-outline" id="perm-reset"><svg class="icon"><use href="#i-refresh-cw"></use></svg>بازگشت به تنظیمات اولیه</button>
+                    </div>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-head"><h3><svg class="icon"><use href="#i-info"></use></svg>هر دسترسی یعنی چه؟</h3></div>
+                    <dl class="perm-legend" id="perm-legend"></dl>
+                    <p class="perm-note">کارهای خودِ هر نقش به دسترسی نیاز ندارد: همکار افتخاری همیشه گزارش ثبت می‌کند و گزارش‌های خودش را می‌بیند، و هر مسئول (ناظر، مسئول شهر، هماهنگ‌کننده) همیشه گزارش‌هایی را که به او ارجاع شده می‌بیند و پاسخ می‌دهد.</p>
+                </div>
+            </section>
+
+            <!-- Backup of the whole system -->
+            <section id="view-backup" class="view hidden">
+                <div class="view-header">
+                    <h2><svg class="icon"><use href="#i-download"></use></svg>پشتیبان‌گیری</h2>
+                    <p>با یک کلیک یک فایل پشتیبان کامل از همه داده‌های سامانه بگیرید: کاربران و رمزهای عبور (به‌صورت رمزنگاری‌شده)، کاروان‌ها، کدهای دعوت، گزارش‌ها، سوابق اقدام‌ها، مناطق و تنظیمات.</p>
+                </div>
+
+                <div class="team-forms">
+                    <div class="panel-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-download"></use></svg>گرفتن پشتیبان</h3></div>
+                        <p id="backup-last" class="backup-last"></p>
+                        <button type="button" class="btn btn-primary btn-block" id="backup-download"><svg class="icon"><use href="#i-download"></use></svg>دریافت فایل پشتیبان کامل</button>
+                        <ul class="backup-tips">
+                            <li>فایل با پسوند <code>.sql</code> دانلود می‌شود و همه داده‌ها در آن است؛ آن را در جای امن (مثلاً یک فلش یا فضای ابری شخصی) نگه دارید و برای کسی نفرستید.</li>
+                            <li>پیشنهاد: دست‌کم هفته‌ای یک بار، و همیشه پیش از تغییرات بزرگ (مثل ورود اکسل یا پایان سفر) پشتیبان بگیرید.</li>
+                            <li>کد برنامه جدا از داده‌ها در مخزن گیت‌هاب سامانه نگه‌داری می‌شود؛ این فایل به‌همراه آن مخزن، کل سامانه است.</li>
+                            <li>با همین فایل می‌توانید سامانه را روی سرور خودتان راه بیندازید؛ روش کار در فایل <code>server/README.md</code> مخزن نوشته شده است.</li>
+                        </ul>
+                    </div>
+                    <div class="panel-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-chart-column"></use></svg>آنچه در پشتیبان است</h3></div>
+                        <div class="table-wrapper">
+                            <table class="summary-table table-compact">
+                                <thead><tr><th>بخش</th><th>تعداد ردیف</th></tr></thead>
+                                <tbody id="backup-tables"></tbody>
+                            </table>
+                        </div>
+                        <p class="field-hint">نشست‌های ورود و کدهای یک‌بارمصرف (کد اتصال بله و رمزهای موقت) در پشتیبان نیستند؛ پس از بازگردانی، همه یک بار دوباره وارد می‌شوند.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Full guide to the management panel -->
+            <section id="view-guide" class="view hidden">
+                <div class="view-header">
+                    <h2><svg class="icon"><use href="#i-info"></use></svg>راهنمای کامل پنل مدیریت</h2>
+                    <p>هر بخش سامانه چه کاری انجام می‌دهد و چطور با آن کار کنید. روی هر عنوان بزنید تا باز شود.</p>
+                </div>
+
+                <div class="faq-list guide-list">
+                    <details class="faq-item" open>
+                        <summary><h3>۱. سامانه برای چیست و چه کسانی با آن کار می‌کنند؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <p>«سامانه همکاران افتخاری حج» برای ثبت و پیگیری گزارش‌های همکاران افتخاری است. همکاران افتخاری از میان زائران حج تمتع انتخاب می‌شوند (در هر کاروان دو خانم و دو آقا) و هر ایراد فرآیندی یا مشکل سفر را در سامانه گزارش می‌کنند. گزارش خودکار به مسئول همان موضوع می‌رسد و پاسخ مسئول دوباره به همکار برمی‌گردد.</p>
+                            <p><strong>نقش‌ها:</strong></p>
+                            <ul>
+                                <li><strong>مدیر ارشد سامانه:</strong> بالاترین سطح؛ همه دسترسی‌ها را دارد، دسترسی بقیه را تعیین می‌کند، به کسی نقش مدیر می‌دهد و پشتیبان می‌گیرد.</li>
+                                <li><strong>مدیر سامانه:</strong> به‌طور پیش‌فرض همه بخش‌ها به‌جز «دسترسی‌ها» و «پشتیبان‌گیری».</li>
+                                <li><strong>هماهنگ‌کننده همکاران افتخاری:</strong> گزارش‌ها، کاروان‌ها، کدهای دعوت و ورود از اکسل. گزارش‌های فرآیندی هم به او ارجاع می‌شود.</li>
+                                <li><strong>مسئولین و ناظران</strong> (مسئول شهر مکه، مسئول شهر مدینه، ناظر تغذیه، ناظر اسکان، ناظر نقل و انتقال، بازرس منطقه): فقط گزارش‌هایی را که به آن‌ها ارجاع شده می‌بینند و پاسخ می‌دهند.</li>
+                                <li><strong>همکار افتخاری:</strong> گزارش ثبت می‌کند و وضعیت و پاسخ گزارش‌های خودش را می‌بیند.</li>
+                            </ul>
+                            <p>آنچه هر نقش در پنل می‌بیند به «دسترسی‌ها»ی آن بستگی دارد؛ پس ممکن است برخی بخش‌های این راهنما در منوی شما نباشد.</p>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۲. دو نشانی ورود</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <ul>
+                                <li><strong>صفحه اصلی:</strong> برای همکاران افتخاری و مسئولین/ناظران. ثبت‌نام با کد دعوت هم از همین‌جاست.</li>
+                                <li><strong>پنل مدیریت</strong> (نشانی که به <code>/admin/</code> ختم می‌شود): فقط برای حساب‌هایی که دست‌کم یک دسترسی مدیریتی دارند.</li>
+                            </ul>
+                            <p>ورود هر دو با <strong>کد ملی</strong> (نام کاربری) و رمز عبور است. ورود این دو نشانی از هم جداست؛ می‌توانید هم‌زمان در هر دو وارد باشید.</p>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۳. چرخه یک گزارش: از ثبت تا پاسخ</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <ol>
+                                <li><strong>ثبت:</strong> همکار افتخاری دسته گزارش («تخلف یا ایراد فرآیندی» یا «مشکل سفر»)، مرحله سفر، موضوع و شرح را می‌نویسد؛ در مکه و مدینه منطقه و هتل هم ثبت می‌شود. می‌تواند گزارش را «فوری» علامت بزند.</li>
+                                <li><strong>ارجاع خودکار:</strong> سامانه گزارش را به مسئول مربوط می‌فرستد (جدول زیر). وضعیت اولیه «در انتظار بررسی» است.</li>
+                                <li><strong>بررسی:</strong> مسئول گزارش را باز می‌کند، وضعیت را «در حال بررسی» می‌گذارد و پیگیری می‌کند.</li>
+                                <li><strong>پاسخ:</strong> مسئول متن پاسخ را می‌نویسد و وضعیت را «پاسخ داده شد» می‌کند. همکار پاسخ را در «گزارش‌های من» می‌بیند.</li>
+                                <li><strong>ارجاع دستی:</strong> هر کس دسترسی «ارجاع، تغییر وضعیت و پاسخ به همه گزارش‌ها» دارد می‌تواند گزارش را به مسئول دیگری بفرستد. مسئولین فقط می‌توانند گزارش را به هماهنگ‌کننده برگردانند.</li>
+                            </ol>
+                            <div class="table-wrapper">
+                                <table class="summary-table table-compact">
+                                    <thead><tr><th>موضوع گزارش</th><th>ارجاع خودکار به</th></tr></thead>
+                                    <tbody>
+                                        <tr><td>همه ایرادهای فرآیندی (ثبت‌نام، قرارداد، وجه نقد، جلسات، مدیر کاروان...)</td><td>هماهنگ‌کننده همکاران افتخاری</td></tr>
+                                        <tr><td>پرواز، نقل و انتقال</td><td>ناظر نقل و انتقال</td></tr>
+                                        <tr><td>تغذیه</td><td>ناظر تغذیه</td></tr>
+                                        <tr><td>اسکان</td><td>ناظر اسکان</td></tr>
+                                        <tr><td>سایر مشکلات سفر در دوران اقامت مکه / مدینه</td><td>مسئول شهر مکه / مدینه</td></tr>
+                                        <tr><td>سایر موارد</td><td>هماهنگ‌کننده همکاران افتخاری</td></tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <p>هر تغییر (ارجاع، وضعیت، پاسخ) با نام انجام‌دهنده و زمان در «تاریخچه» گزارش ثبت می‌شود و پاک نمی‌شود. گزارش پس از ثبت قابل ویرایش یا حذف نیست.</p>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۴. داشبورد مدیریتی</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <p>نمای کلی سامانه در یک صفحه: تعداد گزارش‌ها به تفکیک وضعیت، گزارش‌های فوری، روند روزانه، تفکیک بر اساس دسته، مرحله سفر، موضوع، استان و هتل، وضعیت هر مسئول و پوشش کاروان‌ها (چند کاروان همکار ثبت‌نام‌شده دارند).</p>
+                            <ul>
+                                <li>روی هر گزارش در فهرست‌ها بزنید تا جزئیاتش باز شود.</li>
+                                <li>دکمه <strong>به‌روزرسانی</strong> (فلش‌های گرد) آخرین داده‌ها را می‌آورد.</li>
+                                <li>دسترسی لازم: «داشبورد مدیریتی».</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۵. گزارش‌ها</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <p>فهرست گزارش‌ها با جست‌وجو و فیلتر وضعیت، مسئول، دسته، موضوع و «فقط فوری‌ها». هر کس فقط گزارش‌هایی را می‌بیند که اجازه دارد: با دسترسی «دیدن همه گزارش‌ها» همه را، و گرنه فقط آنچه به نقش خودش ارجاع شده.</p>
+                            <p>با زدن روی گزارش، پنجره جزئیات باز می‌شود: مشخصات کاروان و استان، مرحله و موضوع، منطقه و هتل، شرح، پاسخ و تاریخچه. در همین پنجره وضعیت را تغییر دهید، گزارش را ارجاع دهید یا پاسخ بنویسید و «ذخیره» بزنید. برای وضعیت «پاسخ داده شد» نوشتن متن پاسخ الزامی است.</p>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۶. کاروان‌ها و همکاران (کد دعوت)</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <ul>
+                                <li><strong>ساخت کاروان:</strong> استان و نام کاروان را وارد کنید. مشخصات مدیر کاروان و هتل‌های مکه و مدینه را هم می‌توانید ثبت کنید؛ همکاران همان کاروان هم می‌توانند این اطلاعات را کامل کنند.</li>
+                                <li><strong>کد دعوت:</strong> برای هر همکار منتخب یک کد دعوت بسازید (کاروان و جنسیت). متن آماده پیام دعوت را کپی کنید و برای خود فرد بفرستید. هر کد فقط یک بار کار می‌کند؛ کد استفاده‌نشده را می‌توانید باطل کنید.</li>
+                                <li><strong>سهمیه:</strong> هر کاروان حداکثر دو همکار خانم و دو همکار آقا دارد (ثبت‌نام‌شده‌ها به‌علاوه کدهای باز).</li>
+                                <li><strong>همکاران بدون کاروان:</strong> حساب‌هایی که به کاروانی وصل نیستند در این صفحه فهرست می‌شوند؛ آن‌ها را به کاروان درست وصل کنید، وگرنه نمی‌توانند گزارش ثبت کنند.</li>
+                                <li>دسترسی لازم: «کاروان‌ها، همکاران و کدهای دعوت».</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۷. ورود همکاران از اکسل</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <p>به‌جای ساخت تک‌تک کدها، یک فایل اکسل بدهید تا برای هر ردیف کد دعوت ساخته شود و کاروان‌های تازه خودکار اضافه شوند.</p>
+                            <ul>
+                                <li>ستون‌های لازم: نام و نام خانوادگی، شماره همراه، جنسیت (زن/مرد یا خانم/آقا)، استان، کاروان.</li>
+                                <li>ستون‌های اختیاری: نام و تلفن مدیر کاروان، هتل مکه، هتل مدینه.</li>
+                                <li>هر بار حداکثر ۲۰۰ ردیف. پیش از ارسال پیش‌نمایش را ببینید.</li>
+                                <li>هر ردیف جدا بررسی می‌شود؛ ردیف ایراددار (شماره تکراری، سهمیه پر، استان ناشناخته...) با دلیلش نشان داده می‌شود و بقیه ثبت می‌شوند.</li>
+                                <li>در پایان فهرست کدهای ساخته‌شده را دریافت و برای افراد بفرستید.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۸. کاربران سامانه</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <ul>
+                                <li><strong>ساخت حساب:</strong> نام، نقش، کد ملی (نام کاربری) و رمز عبور را وارد کنید («ساخت رمز تصادفی» رمز امن می‌سازد). پس از ساخت، متن آماده اطلاعات ورود را کپی کنید و فقط برای خود فرد بفرستید.</li>
+                                <li><strong>ویرایش:</strong> نام، کد ملی، نقش، کاروان، تلفن و ایمیل را تغییر دهید یا برای کسی که رمزش را فراموش کرده رمز تازه بگذارید.</li>
+                                <li><strong>حذف یا غیرفعال کردن:</strong> حسابی که در سامانه سابقه ندارد حذف می‌شود؛ حسابی که گزارش، اقدام یا کد دعوت دارد فقط غیرفعال می‌شود تا سابقه‌اش بماند. حساب غیرفعال فوراً از سامانه خارج می‌شود و هر وقت بخواهید دوباره فعالش می‌کنید.</li>
+                                <li><strong>آخرین ورود:</strong> زمان، سیستم‌عامل و IP آخرین ورود هر حساب.</li>
+                                <li><strong>بله:</strong> نشان می‌دهد حساب به بات بله وصل است یا نه (برای بازیابی رمز).</li>
+                                <li><strong>حساب‌های قدیمی:</strong> اگر نام کاربری حسابی هنوز کد ملی نیست، کد ملی‌اش را در جدول ثبت کنید.</li>
+                                <li>فقط مدیر ارشد می‌تواند نقش «مدیر سامانه» بدهد یا حساب مدیران را تغییر دهد.</li>
+                                <li>دسترسی لازم: «ساخت و ویرایش کاربران».</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۹. دسترسی‌ها (فقط مدیر ارشد)</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <p>هر بخش پنل مدیریت یک «دسترسی» دارد: داشبورد مدیریتی، دیدن همه گزارش‌ها، ارجاع/وضعیت/پاسخ همه گزارش‌ها، کاروان‌ها و کدهای دعوت، ورود از اکسل، کاربران، مناطق و پشتیبان‌گیری.</p>
+                            <ul>
+                                <li><strong>پیش‌فرض نقش‌ها:</strong> در صفحه «دسترسی‌ها» برای هر نقش تیک بزنید که چه دسترسی‌هایی داشته باشد. هر حساب تازه با همین دسترسی‌ها ساخته می‌شود.</li>
+                                <li><strong>دسترسی سفارشی یک نفر:</strong> هنگام ساخت حساب یا در «ویرایش» کاربر، «دسترسی سفارشی برای این حساب» را بزنید و دسترسی‌های همان فرد را جدا تعیین کنید. با برداشتن این تیک، حساب دوباره پیرو پیش‌فرض نقشش می‌شود.</li>
+                                <li>هر کسی که هیچ دسترسی مدیریتی نداشته باشد، نمی‌تواند وارد پنل مدیریت شود.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۱۰. مناطق مکه و مدینه</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <p>مناطقی که اینجا تعریف می‌شوند، در فرم گزارش برای مرحله «اقامت در مکه» یا «اقامت در مدینه» به‌صورت فهرست نشان داده می‌شوند. تا وقتی برای شهری منطقه‌ای تعریف نشده، این فیلد در فرم دیده نمی‌شود. حذف یک منطقه گزارش‌های قبلی را تغییر نمی‌دهد (برای حذف دو بار روی ضربدر بزنید).</p>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۱۱. پشتیبان‌گیری</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <p>در صفحه «پشتیبان‌گیری» با یک دکمه فایل کامل همه داده‌ها دانلود می‌شود. تاریخ آخرین پشتیبان و تعداد ردیف‌های هر بخش هم نمایش داده می‌شود. این فایل را امن نگه دارید؛ برای بازگرداندن سامانه یا انتقال به سرور دیگر همین فایل کافی است. دسترسی لازم: «پشتیبان‌گیری از سامانه».</p>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۱۲. پروفایل، رمز عبور و بات بله</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <ul>
+                                <li>در «پروفایل و تنظیمات» نام، تلفن و ایمیل خود را ویرایش و رمز عبور را عوض کنید. با تغییر رمز، حساب در دستگاه‌های دیگر خارج می‌شود.</li>
+                                <li><strong>اتصال به بله:</strong> «دریافت کد اتصال» را بزنید و کد شش‌حرفی را برای بات بله سامانه بفرستید. از آن پس اگر رمز را فراموش کنید، با «رمز عبور را فراموش کرده‌ام» یک رمز موقت ۱۵ دقیقه‌ای در بله می‌گیرید و پس از ورود باید رمز تازه انتخاب کنید.</li>
+                                <li>حسابی که به بله وصل نیست، برای بازیابی رمز باید به مدیر مراجعه کند؛ مدیر در «کاربران سامانه» روی «ویرایش» آن حساب می‌زند و در «رمز عبور تازه» رمز جدیدی می‌گذارد.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="faq-item">
+                        <summary><h3>۱۳. نکات امنیتی</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
+                        <div class="guide-body">
+                            <ul>
+                                <li>رمز عبور و اطلاعات ورود را فقط برای خود فرد بفرستید.</li>
+                                <li>به هر کس فقط دسترسی‌ای را بدهید که برای کارش لازم است.</li>
+                                <li>حساب کسی را که دیگر با سامانه کار نمی‌کند غیرفعال کنید.</li>
+                                <li>روی رایانه‌های عمومی پس از کار «خروج» را بزنید.</li>
+                                <li>به‌طور منظم پشتیبان بگیرید.</li>
+                            </ul>
+                        </div>
+                    </details>
                 </div>
             </section>
 
@@ -963,12 +1210,12 @@
 
         <!-- Bottom tab bar on phones -->
         <nav class="bottom-nav" aria-label="ناوبری اصلی">
-            <a href="#" class="nav-link hidden" data-view="admin" data-roles="manager"><svg class="icon"><use href="#i-layout-dashboard"></use></svg><span>داشبورد</span></a>
+            <a href="#" class="nav-link hidden" data-view="admin" data-perm="dashboard"><svg class="icon"><use href="#i-layout-dashboard"></use></svg><span>داشبورد</span></a>
             <a href="#" class="nav-link" data-view="home" data-roles="honorary officer"><svg class="icon"><use href="#i-house"></use></svg><span>خانه</span></a>
             <a href="#" class="nav-link" data-view="reports"><svg class="icon"><use href="#i-files"></use></svg><span id="tab-reports">گزارش‌ها</span></a>
             <a href="#" class="nav-link tab-primary" data-view="honorary" data-roles="honorary"><span class="tab-primary-dot"><svg class="icon"><use href="#i-plus"></use></svg></span><span>ثبت گزارش</span></a>
-            <a href="#" class="nav-link hidden" data-view="team" data-roles="manager"><svg class="icon"><use href="#i-users"></use></svg><span>کاروان‌ها</span></a>
-            <a href="#" class="nav-link hidden" data-view="import" data-roles="manager"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg><span>ورود اکسل</span></a>
+            <a href="#" class="nav-link hidden" data-view="team" data-perm="caravans"><svg class="icon"><use href="#i-users"></use></svg><span>کاروان‌ها</span></a>
+            <a href="#" class="nav-link hidden" data-view="import" data-perm="import"><svg class="icon"><use href="#i-file-spreadsheet"></use></svg><span>ورود اکسل</span></a>
             <a href="#" class="nav-link" data-view="education" data-roles="honorary officer"><svg class="icon"><use href="#i-book-open"></use></svg><span>راهنما</span></a>
             <button type="button" class="tab-more" data-menu-toggle aria-label="منو"><svg class="icon"><use href="#i-menu"></use></svg><span>منو</span></button>
         </nav>
@@ -1026,6 +1273,17 @@
                     <label for="edit-user-email">ایمیل <small>(اختیاری)</small></label>
                     <input type="email" id="edit-user-email" maxlength="100" dir="ltr" autocomplete="off">
                 </div>
+                <div class="form-group">
+                    <label for="edit-user-password">رمز عبور تازه <small>(فقط اگر می‌خواهید عوض شود)</small></label>
+                    <input type="text" id="edit-user-password" minlength="6" dir="ltr" autocomplete="new-password" spellcheck="false">
+                    <p class="field-hint">برای کسی که رمزش را فراموش کرده و به بله وصل نیست. با ذخیره، فرد از همه دستگاه‌ها خارج می‌شود؛ رمز تازه را فقط برای خودش بفرستید.</p>
+                </div>
+                <fieldset id="edit-user-perms" class="perm-box hidden" data-perm-box="edit">
+                    <legend>دسترسی‌ها</legend>
+                    <label class="perm-mode"><input type="checkbox" data-perm-custom> دسترسی سفارشی برای این حساب</label>
+                    <p class="field-hint" data-perm-hint></p>
+                    <div class="perm-checks" data-perm-checks></div>
+                </fieldset>
                 <div class="modal-actions">
                     <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check"></use></svg>ذخیره تغییرات</button>
                     <button type="button" class="btn btn-outline" data-close-user>انصراف</button>
@@ -1048,5 +1306,6 @@
     <script src="scripts/import.js"></script>
     <script src="scripts/admin.js"></script>
     <script src="scripts/system.js"></script>
+    <script src="scripts/superadmin.js"></script>
 </body>
 </html>

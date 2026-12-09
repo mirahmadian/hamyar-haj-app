@@ -1,5 +1,8 @@
 // Connection to the Hamyar-Haj server (Cloudflare Worker + D1)
-const API_BASE = 'https://hamyar-haj-api.hamyar-karevan.workers.dev/api';
+// On GitHub Pages (and local preview) the API is the Cloudflare Worker; on your own server it is the same address
+const API_BASE = (/github\.io$/.test(location.hostname) || location.port === '8080' || location.protocol === 'file:')
+    ? 'https://hamyar-haj-api.hamyar-karevan.workers.dev/api'
+    : location.origin + '/api';
 // Each panel keeps its own login, so the admin panel and the main page do not share one
 const TOKEN_KEY = new URLSearchParams(location.search).get('panel') === 'admin'
     ? 'hamyarTokenAdmin' : 'hamyarToken';
@@ -75,7 +78,12 @@ const api = {
     setUserStatus: (id, disabled) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/status', { disabled }),
     listRegions: () => api.request('GET', '/regions'),
     createRegion: (data) => api.request('POST', '/regions', data),
-    deleteRegion: (id) => api.request('DELETE', '/regions/' + encodeURIComponent(id))
+    deleteRegion: (id) => api.request('DELETE', '/regions/' + encodeURIComponent(id)),
+    getPermissions: () => api.request('GET', '/permissions'),
+    saveRolePermissions: (roles) => api.request('PUT', '/permissions', { roles }),
+    setUserPermissions: (id, permissions) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/permissions', { permissions }),
+    backupInfo: () => api.request('GET', '/backup'),
+    createBackup: () => api.request('POST', '/backup', {})
 };
 
 if (typeof window !== 'undefined') {

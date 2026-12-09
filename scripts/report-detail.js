@@ -26,11 +26,13 @@ const reportDetail = {
     permissions(report) {
         const user = auth.getCurrentUser();
         if (!user) return { view: false };
-        if (dashboard.isManager(user.type)) return { view: true, manage: true, assign: true };
+        if (hasPerm('reports_manage')) return { view: true, manage: true, assign: true };
+        const seesAll = hasPerm('reports_all');
         if (dashboard.isOfficer(user.type)) {
             const own = report.assignedTo === user.type;
-            return { view: own, manage: own, assign: false, returnToCoordinator: own };
+            return { view: own || seesAll, manage: own, assign: false, returnToCoordinator: own && user.type !== 'coordinator' };
         }
+        if (seesAll) return { view: true };
         if (user.type === 'honorary') return { view: report.createdBy === user.id };
         return { view: false };
     },
