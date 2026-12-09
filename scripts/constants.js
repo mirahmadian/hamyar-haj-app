@@ -102,6 +102,23 @@ const GENDER_LABELS = {
     male: 'آقا'
 };
 
+// Iranian National ID validation (کد ملی ۱۰ رقمی)
+function validateNationalId(nationalId) {
+    if (!nationalId || typeof nationalId !== 'string') return false;
+    const digits = nationalId.trim().replace(/[۰-۹]/g, d => String(d.charCodeAt(0) - 0x06F0));
+    if (!/^\d{10}$/.test(digits)) return false;
+    if (/^(\d)\1{9}$/.test(digits)) return false; // all same digits
+
+    const check = parseInt(digits[9], 10);
+    let sum = 0;
+    for (let i = 0; i < 9; i++) {
+        sum += parseInt(digits[i], 10) * (10 - i);
+    }
+    const remainder = sum % 11;
+    const validCheck = remainder < 2 ? remainder : 11 - remainder;
+    return check === validCheck;
+}
+
 // Honorary staff per caravan: two women and two men
 const MEMBERS_PER_GENDER = 2;
 

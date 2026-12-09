@@ -66,6 +66,7 @@ const api = {
     baleCheck: () => api.request('POST', '/bale/check', {}),
     baleUnlink: () => api.request('DELETE', '/bale/link'),
     listUsers: () => api.request('GET', '/users'),
+    setUsername: (id, username) => api.request('PUT', '/users/' + encodeURIComponent(id) + '/username', { username }),
     createUser: (data) => api.request('POST', '/users', data),
     listRegions: () => api.request('GET', '/regions'),
     createRegion: (data) => api.request('POST', '/regions', data),

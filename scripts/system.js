@@ -26,6 +26,7 @@ const systemAdmin = {
             if (!btn) return;
             if (btn.dataset.action === 'generate-password') this.generatePassword();
             if (btn.dataset.action === 'copy-account') this.copyAccount(btn);
+            if (btn.dataset.action === 'rename-user') this.renameUser(btn.dataset.user, btn);
         });
 
         document.querySelectorAll('[data-region-form]').forEach(form => {
@@ -62,11 +63,13 @@ const systemAdmin = {
 
     // Caravan and gender only for honorary staff; gender only once a caravan is chosen
     updateRoleFields() {
-        const honorary = document.getElementById('new-user-role').value === 'honorary';
+        const role = document.getElementById('new-user-role').value;
+        const honorary = role === 'honorary';
         const withCaravan = honorary && document.getElementById('new-user-caravan').value !== '';
         document.getElementById('new-user-honorary').classList.toggle('hidden', !honorary);
         document.getElementById('new-user-gender-group').classList.toggle('hidden', !withCaravan);
         document.getElementById('new-user-gender').required = withCaravan;
+
     },
 
     generatePassword() {
@@ -82,9 +85,16 @@ const systemAdmin = {
         const form = document.getElementById('user-form');
         if (!form.reportValidity()) return;
         const role = document.getElementById('new-user-role').value;
+        const username = document.getElementById('new-user-username').value.trim();
+        
+        if (!validateNationalId(username)) {
+            auth.showToast('کد ملی وارد شده معتبر نیست؛ کد ملی ۱۰ رقمی فرد را وارد کنید.', 'error');
+            return;
+        }
+
         const data = {
             name: document.getElementById('new-user-name').value.trim(),
-            username: document.getElementById('new-user-username').value.trim(),
+            username,
             password: document.getElementById('new-user-password').value,
             phone: document.getElementById('new-user-phone').value.trim(),
             role
@@ -122,10 +132,10 @@ const systemAdmin = {
 حساب شما در «${APP_NAME}» با نقش «${ROLE_NAMES[u.role]}» ساخته شد.
 
 نشانی ورود: ${this.loginLink(u.role)}
-نام کاربری: ${u.username}
+کد ملی (نام کاربری): ${u.username}
 رمز عبور: ${u.password}
 
-لطفاً پس از ورود، اطلاعات تماس خود را در بخش پروفایل کامل کنید.`;
+لطفاً پس از ورود، در بخش «پروفایل و تنظیمات» رمز عبور را عوض کنید و حسابتان را به بات بله وصل کنید تا اگر رمز را فراموش کردید، رمز موقت برایتان فرستاده شود.`;
     },
 
     showAccount() {
@@ -164,18 +174,49 @@ const systemAdmin = {
             .join('');
 
         if (this.users.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="5" class="empty-cell">کاربری ثبت نشده است.</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">کاربری ثبت نشده است.</td></tr>';
             return;
         }
         tbody.innerHTML = this.users.map(u => `
             <tr>
                 <td><strong>${esc(u.name)}</strong></td>
-                <td dir="ltr" class="code-cell">${esc(u.username)}</td>
+                <td>${u.needsNationalId
+                    ? `<span dir="ltr" class="code-cell">${esc(u.username)}</span>
+                       <div class="rename-row">
+                           <input type="text" inputmode="numeric" maxlength="10" dir="ltr" placeholder="کد ملی ۱۰ رقمی" aria-label="کد ملی ${esc(u.name)}" data-rename="${esc(u.id)}">
+                           <button type="button" class="btn btn-outline btn-small" data-action="rename-user" data-user="${esc(u.id)}">ثبت کد ملی</button>
+                       </div>`
+                    : `<span dir="ltr" class="code-cell">${esc(u.username)}</span>`}</td>
                 <td><span class="role-badge role-${esc(u.role)}">${esc(ROLE_NAMES[u.role] || u.role)}</span></td>
                 <td>${u.caravan ? `${esc(u.caravan)}${u.gender ? ` <small>· ${esc(GENDER_LABELS[u.gender] || '')}</small>` : ''}` : '<span class="muted">—</span>'}</td>
                 <td dir="ltr">${u.phone ? esc(u.phone) : '<span class="muted">—</span>'}</td>
+                <td>${u.baleLinked ? `<span class="count-chip is-full">${icon('check')}وصل</span>` : '<span class="muted">—</span>'}</td>
             </tr>`).join('');
         labelCells(tbody);
+        const pending = this.users.filter(u => u.needsNationalId).length;
+        const note = document.getElementById('users-note');
+        note.classList.toggle('hidden', pending === 0);
+        note.textContent = `${pending.toLocaleString('fa-IR')} حساب قدیمی هنوز به‌جای کد ملی نام کاربری دارد. کد ملی هر کدام را در جدول ثبت کنید؛ از آن پس با کد ملی وارد می‌شوند.`;
+    },
+
+    // Older accounts: replace the username with the person's national ID
+    async renameUser(id, btn) {
+        const input = document.querySelector(`input[data-rename="${id}"]`);
+        const value = input.value.trim();
+        if (!validateNationalId(value)) {
+            auth.showToast('کد ملی وارد شده معتبر نیست.', 'error');
+            input.focus();
+            return;
+        }
+        btn.disabled = true;
+        try {
+            const { username } = await api.setUsername(id, value);
+            auth.showToast(`از این پس این کاربر با کد ملی ${username} وارد می‌شود.`);
+            await this.loadUsers();
+        } catch (e) {
+            auth.showToast(e.message, 'error');
+            btn.disabled = false;
+        }
     },
 
     // ---------- Regions ----------

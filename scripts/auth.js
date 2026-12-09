@@ -14,7 +14,8 @@ const auth = {
             const { user } = await api.me();
             if (!this.allowedHere(user)) return;
             this.currentUser = user;
-            this.showDashboard();
+            if (user.mustChangePassword) this.showForcedChange();
+            else this.showDashboard();
         } catch (e) {
             api.setToken(null);
         }
@@ -28,6 +29,7 @@ const auth = {
         document.getElementById('login-title').textContent = 'ورود به پنل مدیریت';
         document.getElementById('login-badge').classList.remove('hidden');
         document.title = 'پنل مدیریت | ' + APP_NAME;
+
     },
 
     // In the management panel only the admin and the coordinator may sign in
@@ -55,6 +57,26 @@ const auth = {
             });
         }
 
+        document.getElementById('forgot-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.forgotPassword();
+        });
+        document.getElementById('change-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.finishForcedChange();
+        });
+        document.getElementById('password-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.changePassword();
+        });
+        document.querySelector('.bale-card').addEventListener('click', (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+            if (btn.dataset.action === 'bale-code') this.baleCode(btn);
+            if (btn.dataset.action === 'bale-check') this.baleCheck(btn);
+            if (btn.dataset.action === 'bale-unlink') this.baleUnlink(btn);
+        });
+
         document.querySelectorAll('[data-auth-switch]').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -64,7 +86,7 @@ const auth = {
 
         // Logout buttons: top bar, menu and profile page
         document.querySelectorAll('[data-logout]').forEach(btn => {
-            btn.addEventListener('click', () => this.logout());
+            btn.addEventListener('click', (e) => { e.preventDefault(); this.logout(); });
         });
 
         // Show / hide password
@@ -107,13 +129,161 @@ const auth = {
     },
 
     switchForm(which) {
-        document.getElementById('login-form').classList.toggle('hidden', which !== 'login');
-        document.getElementById('register-form').classList.toggle('hidden', which !== 'register');
-        const register = which === 'register';
-        document.getElementById('auth-heading').textContent = register ? 'ثبت‌نام همکار افتخاری' : 'ورود به سامانه';
-        document.getElementById('auth-sub').textContent = register
-            ? 'با کد دعوتی که دریافت کرده‌اید حساب بسازید'
-            : 'با نام کاربری و رمز عبور خود وارد شوید';
+        const texts = {
+            login: [this.adminPanel ? 'ورود به پنل مدیریت' : 'ورود به سامانه', 'با کد ملی و رمز عبور خود وارد شوید'],
+            register: ['ثبت‌نام همکار افتخاری', 'با کد دعوتی که دریافت کرده‌اید حساب بسازید'],
+            forgot: ['فراموشی رمز عبور', 'رمز موقت از طریق بات بله فرستاده می‌شود'],
+            change: ['انتخاب رمز عبور تازه', 'پیش از ورود، رمز موقت را با رمز دلخواه خود عوض کنید']
+        };
+        ['login', 'register', 'forgot', 'change'].forEach(f => {
+            document.getElementById(f + '-form').classList.toggle('hidden', f !== which);
+        });
+        document.getElementById('auth-heading').textContent = texts[which][0];
+        document.getElementById('auth-sub').textContent = texts[which][1];
+        if (which === 'forgot') {
+            const typed = document.getElementById('username').value.trim();
+            const input = document.getElementById('forgot-username');
+            if (typed && !input.value) input.value = typed;
+            document.getElementById('forgot-result').classList.add('hidden');
+        }
+    },
+
+    // ---------- Forgotten and changed passwords ----------
+
+    async forgotPassword() {
+        const form = document.getElementById('forgot-form');
+        const username = document.getElementById('forgot-username').value.trim();
+        if (!username) { this.showToast('کد ملی را وارد کنید.', 'error'); return; }
+
+        this.setBusy(form, true);
+        try {
+            const { message } = await api.forgotPassword(username);
+            const box = document.getElementById('forgot-result');
+            box.textContent = message;
+            box.classList.remove('hidden');
+        } catch (e) {
+            this.showToast(e.message, 'error');
+        } finally {
+            this.setBusy(form, false);
+        }
+    },
+
+    // Signed in with a temporary password: a new one before anything else
+    showForcedChange() {
+        document.getElementById('login-page').classList.remove('hidden');
+        document.getElementById('dashboard-page').classList.add('hidden');
+        this.switchForm('change');
+        document.getElementById('change-password').focus();
+    },
+
+    async finishForcedChange() {
+        const form = document.getElementById('change-form');
+        const password = document.getElementById('change-password').value;
+        if (password.length < 6) { this.showToast('رمز عبور باید حداقل ۶ نویسه باشد.', 'error'); return; }
+        if (password !== document.getElementById('change-password2').value) {
+            this.showToast('تکرار رمز عبور یکسان نیست.', 'error');
+            return;
+        }
+        this.setBusy(form, true);
+        try {
+            const { user } = await api.changePassword({ password });
+            this.currentUser = user;
+            form.reset();
+            this.switchForm('login');
+            this.showDashboard();
+            this.showToast('رمز عبور تازه ذخیره شد.');
+        } catch (e) {
+            this.showToast(e.message, 'error');
+        } finally {
+            this.setBusy(form, false);
+        }
+    },
+
+    async changePassword() {
+        const form = document.getElementById('password-form');
+        if (!form.reportValidity()) return;
+        const password = document.getElementById('pw-new').value;
+        if (password !== document.getElementById('pw-new2').value) {
+            this.showToast('تکرار رمز عبور یکسان نیست.', 'error');
+            return;
+        }
+        this.setBusy(form, true);
+        try {
+            await api.changePassword({ current: document.getElementById('pw-current').value, password });
+            form.reset();
+            this.showToast('رمز عبور تغییر کرد.');
+        } catch (e) {
+            this.showToast(e.message, 'error');
+        } finally {
+            this.setBusy(form, false);
+        }
+    },
+
+    // ---------- Bale bot ----------
+
+    renderBale() {
+        const linked = !!(this.currentUser && this.currentUser.baleLinked);
+        const status = document.getElementById('bale-status');
+        status.textContent = linked ? 'وصل است' : 'وصل نیست';
+        status.className = 'count-chip ' + (linked ? 'is-full' : 'is-open');
+        document.getElementById('bale-linked').classList.toggle('hidden', !linked);
+        document.getElementById('bale-unlinked').classList.toggle('hidden', linked);
+        if (linked) document.getElementById('bale-code-box').classList.add('hidden');
+    },
+
+    async baleCode(btn) {
+        btn.disabled = true;
+        try {
+            const { code, bot, minutes } = await api.baleLink();
+            document.getElementById('bale-code-box').classList.remove('hidden');
+            document.getElementById('bale-code').textContent = code;
+            const link = document.getElementById('bale-bot-link');
+            document.getElementById('bale-bot-line').classList.toggle('hidden', !bot);
+            if (bot) {
+                link.href = `https://ble.ir/${encodeURIComponent(bot)}`;
+                link.textContent = '@' + bot;
+            }
+            document.getElementById('bale-code-hint').textContent = `این کد تا ${minutes.toLocaleString('fa-IR')} دقیقه معتبر است.`;
+            btn.innerHTML = icon('key-round') + 'کد تازه';
+        } catch (e) {
+            this.showToast(e.message, 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    },
+
+    async baleCheck(btn) {
+        btn.disabled = true;
+        try {
+            const { user } = await api.baleCheck();
+            this.currentUser = user;
+            this.renderBale();
+            this.showToast(user.baleLinked
+                ? 'حساب شما به بات بله وصل شد.'
+                : 'هنوز پیامی با این کد به بات نرسیده؛ چند ثانیه بعد دوباره بزنید.', user.baleLinked ? 'success' : 'info');
+        } catch (e) {
+            this.showToast(e.message, 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    },
+
+    async baleUnlink(btn) {
+        if (btn.dataset.confirming !== '1') {
+            btn.dataset.confirming = '1';
+            const label = btn.innerHTML;
+            btn.textContent = 'مطمئنید؟ دوباره بزنید';
+            setTimeout(() => { btn.dataset.confirming = ''; btn.innerHTML = label; }, 4000);
+            return;
+        }
+        try {
+            const { user } = await api.baleUnlink();
+            this.currentUser = user;
+            this.renderBale();
+            this.showToast('اتصال به بله قطع شد.');
+        } catch (e) {
+            this.showToast(e.message, 'error');
+        }
     },
 
     setBusy(form, busy) {
@@ -127,7 +297,7 @@ const auth = {
         const password = document.getElementById('password').value;
 
         if (!username || !password) {
-            this.showToast('لطفاً نام کاربری و رمز عبور را وارد کنید.', 'error');
+            this.showToast('لطفاً کد ملی و رمز عبور را وارد کنید.', 'error');
             return;
         }
 
@@ -142,7 +312,9 @@ const auth = {
             }
             this.startSession(token, user);
             form.reset();
-            this.showToast('ورود موفقیت‌آمیز! با موفقیت وارد سامانه شدید.');
+            this.showToast(user.mustChangePassword
+                ? 'با رمز موقت وارد شدید؛ یک رمز عبور تازه انتخاب کنید.'
+                : 'ورود موفقیت‌آمیز! با موفقیت وارد سامانه شدید.', user.mustChangePassword ? 'info' : 'success');
         } catch (e) {
             this.showToast(e.message, 'error');
         } finally {
@@ -181,7 +353,8 @@ const auth = {
     startSession(token, user) {
         api.setToken(token);
         this.currentUser = user;
-        this.showDashboard();
+        if (user.mustChangePassword) this.showForcedChange();
+        else this.showDashboard();
     },
 
     async logout() {
@@ -210,6 +383,7 @@ const auth = {
         document.getElementById('dashboard-page').classList.remove('hidden');
 
         this.renderUser();
+        this.renderBale();
 
         // Update profile form
         const profileName = document.getElementById('profile-name');
@@ -267,6 +441,7 @@ const auth = {
         // Show login, hide dashboard
         document.getElementById('login-page').classList.remove('hidden');
         document.getElementById('dashboard-page').classList.add('hidden');
+        this.switchForm('login');
     },
 
     getCurrentUser() {

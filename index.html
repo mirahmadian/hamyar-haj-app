@@ -101,10 +101,10 @@
 
                     <form id="login-form" class="login-form">
                         <div class="form-group">
-                            <label for="username">نام کاربری</label>
+                            <label for="username">کد ملی</label>
                             <div class="input-icon">
                                 <svg class="icon"><use href="#i-user"></use></svg>
-                                <input type="text" id="username" name="username" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="username">
+                                <input type="text" id="username" name="username" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="کد ملی ۱۰ رقمی">
                             </div>
                         </div>
 
@@ -117,6 +117,7 @@
                             </div>
                         </div>
 
+                        <p class="forgot-link"><a href="#" data-auth-switch="forgot">رمز عبور را فراموش کرده‌ام</a></p>
                         <button type="submit" class="btn btn-primary btn-block btn-lg">ورود به سامانه <svg class="icon"><use href="#i-arrow-left"></use></svg></button>
                         <p class="auth-switch">کد دعوت همکار افتخاری دارید؟ <a href="#" data-auth-switch="register">ثبت‌نام کنید</a></p>
                     </form>
@@ -140,8 +141,8 @@
                             <input type="tel" id="reg-phone" maxlength="20" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰">
                         </div>
                         <div class="form-group">
-                            <label for="reg-username">نام کاربری <small>(حروف انگلیسی یا عدد)</small></label>
-                            <input type="text" id="reg-username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]{3,50}" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false">
+                            <label for="reg-username">کد ملی <small>(برای ورود به سامانه)</small></label>
+                            <input type="text" id="reg-username" required maxlength="10" inputmode="numeric" pattern="[0-9۰-۹]{10}" dir="ltr" autocomplete="username" spellcheck="false" placeholder="کد ملی ۱۰ رقمی">
                         </div>
                         <div class="form-group">
                             <label for="reg-password">رمز عبور <small>(حداقل ۶ نویسه)</small></label>
@@ -159,9 +160,41 @@
                         <p class="auth-switch">حساب دارید؟ <a href="#" data-auth-switch="login">ورود</a></p>
                     </form>
 
+                    <form id="forgot-form" class="login-form hidden">
+                        <p class="register-note"><svg class="icon"><use href="#i-send"></use></svg><span>اگر حسابتان را در «پروفایل و تنظیمات» به بات بله سامانه وصل کرده باشید، یک رمز موقت در بله برایتان فرستاده می‌شود. با آن وارد شوید و رمز تازه انتخاب کنید.</span></p>
+                        <div class="form-group">
+                            <label for="forgot-username">کد ملی</label>
+                            <div class="input-icon">
+                                <svg class="icon"><use href="#i-user"></use></svg>
+                                <input type="text" id="forgot-username" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required placeholder="کد ملی ۱۰ رقمی">
+                            </div>
+                        </div>
+                        <p id="forgot-result" class="invite-info is-valid hidden" aria-live="polite"></p>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg"><svg class="icon"><use href="#i-send"></use></svg>فرستادن رمز موقت به بله</button>
+                        <p class="auth-switch">رمز را به یاد آوردید؟ <a href="#" data-auth-switch="login">ورود</a></p>
+                    </form>
+
+                    <form id="change-form" class="login-form hidden">
+                        <p class="register-note"><svg class="icon"><use href="#i-shield-check"></use></svg><span>با رمز موقت وارد شده‌اید. برای ادامه، یک رمز عبور تازه برای حسابتان انتخاب کنید.</span></p>
+                        <div class="form-group">
+                            <label for="change-password">رمز عبور تازه <small>(حداقل ۶ نویسه)</small></label>
+                            <div class="input-icon">
+                                <svg class="icon"><use href="#i-lock"></use></svg>
+                                <input type="password" id="change-password" required minlength="6" dir="ltr" autocomplete="new-password">
+                                <button type="button" class="input-action" data-toggle-password="change-password" aria-label="نمایش رمز عبور"><svg class="icon"><use href="#i-eye"></use></svg></button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="change-password2">تکرار رمز عبور تازه</label>
+                            <input type="password" id="change-password2" required minlength="6" dir="ltr" autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg"><svg class="icon"><use href="#i-check"></use></svg>ذخیره رمز و ورود</button>
+                        <p class="auth-switch"><a href="#" data-logout>خروج</a></p>
+                    </form>
+
                     <div class="login-info">
                         <svg class="icon"><use href="#i-info"></use></svg>
-                        <p>هماهنگ‌کننده، مسئولین و مدیر با نام کاربری و رمزی که از مدیر سامانه گرفته‌اند وارد شوند.</p>
+                        <p>همه کاربران با کد ملی خود وارد می‌شوند. هماهنگ‌کننده و مسئولین رمز اولیه را از مدیر سامانه می‌گیرند.</p>
                     </div>
                 </div>
             </section>
@@ -695,8 +728,8 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="new-user-username">نام کاربری <span class="req">*</span></label>
-                            <input type="text" id="new-user-username" required minlength="3" maxlength="50" pattern="[A-Za-z0-9_.\-]+" dir="ltr" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="مثلاً a.rezaei">
+                            <label for="new-user-username">کد ملی <small>(نام کاربری فرد)</small> <span class="req">*</span></label>
+                            <input type="text" id="new-user-username" required maxlength="10" inputmode="numeric" pattern="[0-9۰-۹]{10}" dir="ltr" autocomplete="off" spellcheck="false" placeholder="کد ملی ۱۰ رقمی">
                         </div>
                         <div class="form-group">
                             <label for="new-user-password">رمز عبور <span class="req">*</span></label>
@@ -723,10 +756,11 @@
                     <div class="panel-card">
                         <div class="panel-head"><h3><svg class="icon"><use href="#i-users"></use></svg>همه کاربران</h3></div>
                         <div id="users-summary" class="users-summary"></div>
+                        <p id="users-note" class="users-note hidden"></p>
                         <div class="table-wrapper">
                             <table class="summary-table table-cards">
                                 <thead>
-                                    <tr><th>نام</th><th>نام کاربری</th><th>نقش</th><th>کاروان</th><th>شماره همراه</th></tr>
+                                    <tr><th>نام</th><th>کد ملی / نام کاربری</th><th>نقش</th><th>کاروان</th><th>شماره همراه</th><th>بله</th></tr>
                                 </thead>
                                 <tbody id="users-table-body"></tbody>
                             </table>
@@ -828,7 +862,7 @@
                     </details>
                     <details class="faq-item" data-category="account">
                         <summary><h3>چطور در سامانه ثبت‌نام کنم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
-                        <p>ثبت‌نام فقط با کد دعوت است. هماهنگ‌کننده برای هر همکار منتخب یک پیام دعوت با لینک و کد می‌فرستد. با باز کردن لینک، کد خودکار وارد می‌شود؛ نام، نام کاربری و رمز عبور را وارد کنید تا حسابتان ساخته و به کاروانتان وصل شود. هر کد فقط یک بار استفاده می‌شود.</p>
+                        <p>ثبت‌نام فقط با کد دعوت است. هماهنگ‌کننده برای هر همکار منتخب یک پیام دعوت با لینک و کد می‌فرستد. با باز کردن لینک، کد خودکار وارد می‌شود؛ نام، کد ملی و رمز عبور را وارد کنید تا حسابتان ساخته و به کاروانتان وصل شود. هر کد فقط یک بار استفاده می‌شود.</p>
                     </details>
                     <details class="faq-item" data-category="account">
                         <summary><h3>اطلاعات کاروانم را کجا ببینم؟</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
@@ -840,7 +874,8 @@
                     </details>
                     <details class="faq-item" data-category="account">
                         <summary><h3>رمز عبورم را فراموش کرده‌ام.</h3><svg class="icon"><use href="#i-chevron-down"></use></svg></summary>
-                        <p>بازیابی خودکار رمز در سامانه وجود ندارد. با هماهنگ‌کننده همکاران افتخاری تماس بگیرید. شماره همراه و ایمیل خود را هم در بخش «پروفایل و تنظیمات» به‌روز نگه دارید تا راحت‌تر با شما تماس بگیرند.</p>
+                        <p>در صفحه ورود «رمز عبور را فراموش کرده‌ام» را بزنید و کد ملی خود را وارد کنید؛ یک رمز موقت در بات بله سامانه برایتان فرستاده می‌شود که ۱۵ دقیقه اعتبار دارد. با آن وارد شوید و رمز تازه انتخاب کنید.
+این کار فقط وقتی ممکن است که از قبل حسابتان را در «پروفایل و تنظیمات» به بات بله وصل کرده باشید؛ پس همین حالا این کار را انجام دهید. اگر وصل نکرده‌اید، با هماهنگ‌کننده همکاران افتخاری تماس بگیرید.</p>
                     </details>
                 </div>
             </section>
@@ -879,6 +914,45 @@
                         </div>
 
                         <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                    </form>
+
+                    <div class="panel-card bale-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-send"></use></svg>اتصال به بات بله</h3><span id="bale-status" class="count-chip is-open"></span></div>
+                        <p class="muted bale-text">با وصل کردن حساب به بات بله سامانه، اگر رمز عبور را فراموش کنید رمز موقت در بله برایتان فرستاده می‌شود.</p>
+                        <div id="bale-unlinked">
+                            <button type="button" class="btn btn-primary" data-action="bale-code"><svg class="icon"><use href="#i-key-round"></use></svg>دریافت کد اتصال</button>
+                            <div id="bale-code-box" class="invite-result hidden">
+                                <p>کد اتصال: <strong id="bale-code" class="code-cell" dir="ltr"></strong></p>
+                                <ol class="bale-steps">
+                                    <li>بات سامانه را در بله باز کنید<span id="bale-bot-line">: <a id="bale-bot-link" href="#" target="_blank" rel="noopener" dir="ltr"></a></span></li>
+                                    <li>کد بالا را برایش بفرستید.</li>
+                                    <li>اینجا «کد را فرستادم» را بزنید.</li>
+                                </ol>
+                                <p class="field-hint" id="bale-code-hint"></p>
+                                <button type="button" class="btn btn-outline" data-action="bale-check"><svg class="icon"><use href="#i-refresh-cw"></use></svg>کد را فرستادم</button>
+                            </div>
+                        </div>
+                        <div id="bale-linked" class="hidden">
+                            <button type="button" class="btn btn-outline" data-action="bale-unlink"><svg class="icon"><use href="#i-x"></use></svg>قطع اتصال</button>
+                        </div>
+                    </div>
+
+                    <form id="password-form" class="panel-card">
+                        <div class="panel-head"><h3><svg class="icon"><use href="#i-lock"></use></svg>تغییر رمز عبور</h3></div>
+                        <div class="form-group">
+                            <label for="pw-current">رمز عبور فعلی</label>
+                            <input type="password" id="pw-current" required dir="ltr" autocomplete="current-password">
+                        </div>
+                        <div class="form-group">
+                            <label for="pw-new">رمز عبور تازه <small>(حداقل ۶ نویسه)</small></label>
+                            <input type="password" id="pw-new" required minlength="6" dir="ltr" autocomplete="new-password">
+                        </div>
+                        <div class="form-group">
+                            <label for="pw-new2">تکرار رمز عبور تازه</label>
+                            <input type="password" id="pw-new2" required minlength="6" dir="ltr" autocomplete="new-password">
+                        </div>
+                        <button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check"></use></svg>تغییر رمز</button>
+                        <p class="field-hint">پس از تغییر رمز، حساب شما در دستگاه‌های دیگر از سامانه خارج می‌شود.</p>
                     </form>
                 </div>
             </section>
