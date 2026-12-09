@@ -76,13 +76,40 @@ const mobileMenu = {
     isOpen: false,
 
     init() {
+        this.initCollapse();
         document.addEventListener('click', (e) => {
-            if (e.target.closest('[data-menu-toggle]')) this.toggle();
+            if (e.target.closest('[data-sidebar-toggle]')) this.setCollapsed(!document.body.classList.contains('sidebar-collapsed'));
+            else if (e.target.closest('[data-menu-toggle]')) this.toggle();
             else if (e.target.closest('[data-menu-close]')) this.close();
         });
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && this.isOpen) this.close();
         });
+    },
+
+    // On large screens the sidebar can shrink to icons; the choice is remembered
+    initCollapse() {
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+            const label = link.querySelector('.nav-label');
+            if (label) link.title = label.textContent.trim();
+        });
+        let collapsed = false;
+        try { collapsed = localStorage.getItem('hamyarSidebar') === 'collapsed'; } catch (e) { /* default open */ }
+        this.setCollapsed(collapsed, false);
+    },
+
+    setCollapsed(collapsed, save = true) {
+        document.body.classList.toggle('sidebar-collapsed', collapsed);
+        const btn = document.querySelector('[data-sidebar-toggle]');
+        if (btn) {
+            const label = collapsed ? 'باز کردن منو' : 'جمع کردن منو';
+            btn.setAttribute('aria-expanded', String(!collapsed));
+            btn.setAttribute('aria-label', label);
+            btn.title = label;
+        }
+        if (save) {
+            try { localStorage.setItem('hamyarSidebar', collapsed ? 'collapsed' : 'open'); } catch (e) { /* kept for this visit */ }
+        }
     },
 
     toggle() {

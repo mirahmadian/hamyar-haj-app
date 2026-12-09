@@ -586,6 +586,9 @@ label small { font-weight: 400; color: var(--text-3); }
 /* Logout lives in the menu and profile on phones */
 .topbar #logout-btn { display: none; }
 
+/* Collapse button for the sidebar: large screens only */
+.sidebar-toggle { display: none; }
+
 /* Sidebar: off-canvas drawer on phones */
 .sidebar {
     position: fixed;
@@ -2416,6 +2419,14 @@ label small { font-weight: 400; color: var(--text-3); }
 @media (min-width: 768px) {
     .panel-card { padding: 1.25rem 1.375rem; }
     .team-forms { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+    #view-users .team-forms { grid-template-columns: minmax(0, 1fr); }
+    #view-users #user-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; align-items: start; }
+    #view-users #user-form > .panel-head,
+    #view-users #user-form > button[type=submit],
+    #view-users #user-form > .invite-result { grid-column: 1 / -1; }
+    #view-users #new-user-honorary { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+    #view-users #new-user-honorary.hidden { display: none; }
+    #view-users #user-form > button[type=submit] { justify-self: start; width: auto; min-width: 14rem; }
     .admin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .admin-grid .span-2 { grid-column: span 2; }
     .report-card { padding: 1.125rem 1.25rem 1rem 1.25rem; padding-right: 1.375rem; }
@@ -2444,7 +2455,28 @@ label small { font-weight: 400; color: var(--text-3); }
     .menu-open { overflow: auto; }
 
     .topbar,
-    .main-content { margin-right: var(--sidebar-w); }
+    .main-content { margin-right: var(--sidebar-w); transition: margin-right 220ms var(--ease); }
+    .sidebar { transition: width 220ms var(--ease); }
+    .sidebar-toggle { display: inline-flex; margin-inline-end: 0.5rem; }
+
+    /* Collapsed sidebar: icons only, labels as tooltips */
+    .sidebar-collapsed { --sidebar-w: 76px; }
+    .sidebar-collapsed .sidebar-brand { justify-content: center; padding: 1.125rem 0 1rem; }
+    .sidebar-collapsed .sidebar-brand .brand-logo { width: 40px; height: 40px; }
+    .sidebar-collapsed .sidebar-brand .brand-text,
+    .sidebar-collapsed .nav-section h3,
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .sidebar-user-text,
+    .sidebar-collapsed .sidebar-user .icon-btn { display: none; }
+    .sidebar-collapsed .sidebar-nav { padding-inline: 0.625rem; overflow-x: hidden; }
+    .sidebar-collapsed .nav-section { margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+    .sidebar-collapsed .nav-section:first-child { border-top: 0; padding-top: 0; }
+    .sidebar-collapsed .sidebar .nav-link { justify-content: center; padding: 0.5rem 0; position: relative; }
+    .sidebar-collapsed .sidebar .nav-link.active::before { right: -0.625rem; }
+    .sidebar-collapsed .nav-count {
+        position: absolute; top: 4px; left: 6px; min-width: 18px; padding: 0 4px; line-height: 18px; font-size: 0.65rem;
+    }
+    .sidebar-collapsed .sidebar-user { justify-content: center; padding-inline: 0; }
 
     .topbar { height: 68px; padding: 0 2rem; }
     .topbar-brand { display: none; }
@@ -2554,3 +2586,13 @@ tr.is-disabled td { color: var(--text-2); }
 tr.is-disabled td strong { text-decoration: line-through; text-decoration-thickness: 1px; }
 .modal-title { margin: 0 0 1rem; font-size: 1.125rem; }
 #user-modal .modal-content { max-width: 32rem; }
+
+/* Users page: form beside the list only when there is room for the whole table */
+@media (min-width: 1600px) {
+    #view-users .team-forms { grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); }
+}
+@media (min-width: 1600px) {
+    #view-users #user-form, #view-users #new-user-honorary { display: block; }
+    #view-users #new-user-honorary.hidden { display: none; }
+    #view-users #user-form > button[type=submit] { width: 100%; }
+}
