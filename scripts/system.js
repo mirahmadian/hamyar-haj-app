@@ -363,11 +363,12 @@ const systemAdmin = {
         const esc = v => dashboard.escapeHtml(v);
         const id = esc(u.id);
         if (TOP_ROLES.includes(u.role) && !this.canManageTop) return '<span class="muted">فقط مدیر ارشد</span>';
-        const buttons = [`<button type="button" class="btn btn-outline btn-small" data-action="edit-user" data-user="${id}">${icon('pencil')}ویرایش</button>`];
+        const name = esc(u.name);
+        const buttons = [`<button type="button" class="btn btn-outline btn-small btn-icon" data-action="edit-user" data-user="${id}" title="ویرایش" aria-label="ویرایش ${name}">${icon('pencil')}</button>`];
         if (!this.isProtected(u)) {
             if (u.disabled) buttons.push(`<button type="button" class="btn btn-outline btn-small" data-action="enable-user" data-user="${id}">فعال کردن</button>`);
             else if (u.activity > 0) buttons.push(`<button type="button" class="btn btn-outline btn-small btn-warn" data-action="disable-user" data-user="${id}" title="این کاربر در سامانه سابقه دارد؛ حذف نمی‌شود">غیرفعال کردن</button>`);
-            else buttons.push(`<button type="button" class="btn btn-outline btn-small btn-danger-outline" data-action="delete-user" data-user="${id}">حذف</button>`);
+            else buttons.push(`<button type="button" class="btn btn-outline btn-small btn-danger-outline btn-icon" data-action="delete-user" data-user="${id}" title="حذف" aria-label="حذف ${name}">${icon('trash')}</button>`);
         }
         return `<div class="user-actions">${buttons.join('')}</div>`;
     },

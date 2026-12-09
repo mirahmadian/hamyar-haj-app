@@ -2634,6 +2634,9 @@ label small { font-weight: 400; color: var(--text-3); }
 /* ---------- Users: edit, delete, disable ---------- */
 .user-actions { display: flex; flex-wrap: wrap; gap: 0.375rem; }
 .user-actions .btn { white-space: nowrap; }
+.btn-icon { width: 36px; padding: 0; justify-content: center; }
+.btn-icon .icon { margin: 0; width: 18px; height: 18px; }
+.user-actions { align-items: center; }
 .btn-danger-outline { color: var(--danger-fg); border-color: var(--danger); }
 .btn-danger-outline:hover { background: var(--danger-bg); }
 .btn-warn { color: var(--pending-fg); border-color: var(--pending-dot); }
