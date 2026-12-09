@@ -1,6 +1,8 @@
 // Connection to the Hamyar-Haj server (Cloudflare Worker + D1)
 const API_BASE = 'https://hamyar-haj-api.hamyar-karevan.workers.dev/api';
-const TOKEN_KEY = 'hamyarToken';
+// Each panel keeps its own login, so the admin panel and the main page do not share one
+const TOKEN_KEY = new URLSearchParams(location.search).get('panel') === 'admin'
+    ? 'hamyarTokenAdmin' : 'hamyarToken';
 
 const api = {
     getToken() {
